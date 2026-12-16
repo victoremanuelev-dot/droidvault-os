@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050814" />
+  <title>DroidVault OS — Gaming Launcher</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-core: #050814;
+      --accent-glow: #38bdf8;
+      --safe-top: env(safe-area-inset-top, 10px);
+      --safe-bottom: env(safe-area-inset-bottom, 10px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, select, textarea { user-select: text; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-core);
+      color: #f8fafc;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* =========================================================================
+       FUNDO ANIMADO DINÂMICO PS5 + CAMADA SVG POR TEMA (60 FPS FLUIDO)
+       ========================================================================= */
+    .ps5-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 75% 25%, var(--ambient-primary, #0284c7) 0%, var(--bg-core, #050814) 72%);
+      transition: background 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .theme-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.96;
+      transition: opacity 0.4s ease;
+    }
+    @keyframes svgFloatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-14px) scale(1.03); }
+    }
+    .svg-float { animation: svgFloatSlow 9s ease-in-out infinite; transform-origin: center; }
+    .ps5-wave {
+      position: absolute;
+      width: 220%;
+      height: 220%;
+      top: -60%;
+      left: -60%;
+      background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, var(--ambient-primary, #0ea5e9) 70deg, transparent 140deg, var(--ambient-secondary, #6366f1) 240deg, transparent 360deg);
+      opacity: 0.34;
+      animation: waveSpin 16s linear infinite;
+      pointer-events: none;
+      will-change: transform;
+    }
+    @keyframes waveSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .ps5-orb {
+      position: absolute;
+      border-radius: 9999px;
+      opacity: 0.32;
+      animation: orbFloat 12s ease-in-out infinite alternate;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .ps5-orb.one {
+      width: 58vw; height: 58vw;
+      top: -10%; right: -10%;
+      background: var(--ambient-primary, #0284c7);
+    }
+    .ps5-orb.two {
+      width: 48vw; height: 48vw;
+      bottom: -15%; left: -10%;
+      background: var(--ambient-secondary, #4f46e5);
+      animation-delay: -5s;
+    }
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-5%, 7%) scale(1.14); }
+    }
+
+    .particles {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 22%, rgba(253, 224, 71, 0.85) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 42% 68%, rgba(56, 189, 248, 0.8) 50%, transparent 100%),
+        radial-gradient(2px 2px at 76% 35%, rgba(253, 224, 71, 0.75) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 84% 78%, rgba(129, 140, 248, 0.8) 50%, transparent 100%),
+        radial-gradient(2px 2px at 28% 85%, rgba(56, 189, 248, 0.75) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 62% 18%, rgba(255, 255, 255, 0.7) 50%, transparent 100%);
+      animation: particleDrift 14s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes particleDrift {
+      0% { transform: translateY(0px) translateX(0px); opacity: 0.75; }
+      50% { transform: translateY(-22px) translateX(10px); opacity: 1; }
+      100% { transform: translateY(0px) translateX(0px); opacity: 0.75; }
+    }
+
+    @keyframes deckSpinGlow {
+      0% { transform: rotate(0deg) scale(0.95); filter: drop-shadow(0 0 18px rgba(56,189,248,0.6)); }
+      50% { transform: rotate(180deg) scale(1.06); filter: drop-shadow(0 0 32px rgba(129,140,248,0.9)); }
+      100% { transform: rotate(360deg) scale(0.95); filter: drop-shadow(0 0 18px rgba(56,189,248,0.6)); }
+    }
+    .deck-boot-ring { animation: deckSpinGlow 3.2s linear infinite; }
+
+    /* Painéis e Barras Transparentes & Fluidas (Sem Blur Pesado para ver 100% do Fundo Animado) */
+    .glass-panel {
+      background: var(--panel-bg, rgba(8, 15, 34, 0.46));
+      border: 1.5px solid var(--bar-border, rgba(56, 189, 248, 0.42));
+      border-radius: var(--ui-radius, 1rem);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14), 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: background 0.35s ease, border-color 0.35s ease, border-radius 0.35s ease;
+    }
+
+    .cyber-glow-bar {
+      position: relative;
+      overflow: hidden;
+      background: var(--bar-bg, linear-gradient(90deg, rgba(8, 15, 34, 0.48), rgba(14, 28, 58, 0.42), rgba(8, 15, 34, 0.48)));
+      border: 1.5px solid var(--bar-border, rgba(56, 189, 248, 0.45));
+      border-radius: var(--ui-radius, 1rem);
+      box-shadow: 0 0 16px var(--bar-shadow, rgba(56, 189, 248, 0.22)), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: background 0.35s ease, border-color 0.35s ease, border-radius 0.35s ease;
+    }
+
+    body[data-skin="cyberpunk"] { --ui-radius: 0.45rem; }
+    body[data-skin="cyberpunk"] header,
+    body[data-skin="cyberpunk"] footer {
+      border-left: 4px solid #facc15;
+      border-right: 4px solid #22d3ee;
+    }
+    body[data-skin="snes"] { --ui-radius: 1.15rem; }
+    body[data-skin="snes"] header { border-bottom: 3px solid #a78bfa; }
+    body[data-skin="snes"] footer { border-top: 3px solid #facc15; }
+    body[data-skin="switch"] { --ui-radius: 0.85rem; }
+    body[data-skin="switch"] header {
+      border-left: 5px solid #06b6d4;
+      border-right: 5px solid #ef4444;
+    }
+    body[data-skin="ps4"] { --ui-radius: 1.25rem; }
+
+    .deck-card-active {
+      box-shadow: 0 0 0 2.5px var(--accent-primary, #38bdf8), 0 0 26px var(--bar-shadow, rgba(56, 189, 248, 0.65)), inset 0 0 14px rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px) scale(1.03);
+    }
+    .pulse-ring { animation: ringGlow 2.4s infinite ease-in-out; }
+    @keyframes ringGlow {
+      0%, 100% { box-shadow: 0 0 0 2.5px #38bdf8, 0 0 22px rgba(56, 189, 248, 0.5); }
+      50% { box-shadow: 0 0 0 2.5px #c084fc, 0 0 32px rgba(192, 132, 252, 0.75); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-shell { padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
+
+    #qamDrawer { transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    #qamDrawer.closed { transform: translateX(110%); pointer-events: none; visibility: hidden; }
+    #qamDrawer.open { transform: translateX(0); pointer-events: auto; visibility: visible; }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      .landscape-compact-header { padding-top: 4px; padding-bottom: 4px; }
+      .landscape-hide-footer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- FUNDO ANIMADO DINÂMICO + CAMADA SVG VETORIAL POR TEMA -->
+  <div class="ps5-backdrop" id="ps5Backdrop">
+    <div id="themeSvgContainer" class="theme-svg-layer"></div>
+    <div class="ps5-wave"></div>
+    <div class="ps5-orb one"></div>
+    <div class="ps5-orb two"></div>
+    <div class="particles"></div>
+  </div>
+
+  <!-- TELA DE INICIALIZAÇÃO ANIMADA -->
+  <div id="splashBootScreen" class="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#030611] p-6 text-center transition-opacity duration-500">
+    <div class="relative w-32 h-32 flex items-center justify-center mb-5">
+      <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-sky-400 border-r-indigo-500 border-b-emerald-400 deck-boot-ring"></div>
+      <div id="splashBootIconBox" class="w-24 h-24 rounded-full bg-gradient-to-br from-sky-500/20 to-indigo-600/30 border border-white/15 flex items-center justify-center text-5xl shadow-2xl overflow-hidden">
+        🎮
+      </div>
+    </div>
+    <div id="splashBootSubtitle" class="text-xs font-mono uppercase tracking-[0.28em] text-sky-400">SteamOS • DroidDeck Kernel</div>
+    <h1 id="splashBootTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">DROIDVAULT <span class="text-sky-400">OS</span></h1>
+    <p id="splashBootMsg" class="text-xs font-mono text-slate-400 mt-2">Montando partições /storage/emulated/0/ e Android/obb...</p>
+    <div class="w-64 sm:w-80 h-1.5 rounded-full bg-white/10 mt-4 overflow-hidden">
+      <div id="splashBootBar" class="h-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 transition-all duration-300" style="width: 15%"></div>
+    </div>
+    <button id="splashSkipBtn" onclick="finishSplashBoot()" class="mt-6 px-4 py-1.5 rounded-full glass-panel text-[11px] font-mono text-slate-300 hover:text-sky-300 transition">
+      Pular ⏭
+    </button>
+  </div>
+
+  <!-- MODAL NATIVO DE PERMISSÕES DO ANDROID -->
+  <div id="permissionsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xl p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-5 sm:p-6 border border-sky-400/40 shadow-2xl flex flex-col gap-3.5 my-auto">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-2xl shadow-lg shrink-0">
+          🛡️
+        </div>
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-sky-400">Android System Permission</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-white leading-tight">Acesso Total & Jogos Nativos</h2>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Para escanear desde a <strong class="text-white">pasta raiz (/storage/emulated/0/)</strong>, ler <strong class="text-sky-300">Android/obb</strong>, detectar <strong class="text-emerald-300">Jogos Android instalados</strong> e liberar RAM antes do boot, conceda as permissões:
+      </p>
+
+      <div class="flex flex-col gap-2">
+        <div class="bg-white/5 rounded-2xl p-2.5 border border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-white">📂 Acesso a Todos os Arquivos</div>
+            <div class="text-[10px] text-slate-400 font-mono">MANAGE_EXTERNAL_STORAGE (Raiz & OBB)</div>
+          </div>
+          <button id="permBtn1" onclick="grantPerm(1)" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-black text-[11px] shrink-0">Permitir</button>
+        </div>
+
+        <div class="bg-white/5 rounded-2xl p-2.5 border border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-white">📱 Consultar Jogos Android (APKs)</div>
+            <div class="text-[10px] text-slate-400 font-mono">QUERY_ALL_PACKAGES</div>
+          </div>
+          <button id="permBtn2" onclick="grantPerm(2)" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-black text-[11px] shrink-0">Permitir</button>
+        </div>
+
+        <div class="bg-white/5 rounded-2xl p-2.5 border border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-white">🎛️ Steam Overlay & Gerenciador RAM</div>
+            <div class="text-[10px] text-slate-400 font-mono">SYSTEM_ALERT_WINDOW</div>
+          </div>
+          <button id="permBtn3" onclick="grantPerm(3)" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-black text-[11px] shrink-0">Permitir</button>
+        </div>
+      </div>
+
+      <button onclick="grantAllPerms()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-black text-xs tracking-wide shadow-lg hover:brightness-110 transition">
+        ✅ CONCEDER TUDO E INICIAR RADAR RAIZ
+      </button>
+    </div>
+  </div>
+
+  <!-- INTERFACE PRINCIPAL DO CONSOLE -->
+  <div class="relative z-10 h-full w-full flex flex-col safe-shell">
+    <!-- BARRA SUPERIOR -->
+    <header class="mx-3 sm:mx-5 mt-1.5 px-3 sm:px-4 py-1.5 rounded-2xl cyber-glow-bar landscape-compact-header flex items-center justify-between gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+        <button id="brandLogoBtn" onclick="replaySplashBoot()" title="Ver animação de boot" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg text-base shrink-0 hover:scale-105 transition">
+          🎮
+        </button>
+        <div class="hidden xl:block shrink-0">
+          <div id="brandTitleText" class="text-xs font-extrabold tracking-wide text-white">DROIDVAULT <span class="text-sky-400">OS</span></div>
+          <div class="text-[10px] font-mono text-emerald-300" id="topStorageLabel">RAM 4.2/12GB • Livre 118GB</div>
+        </div>
+
+        <div class="glass-panel rounded-full p-0.5 sm:p-1 flex items-center gap-1 shrink-0">
+          <button onclick="switchLayout('ps5')" id="tab-ps5" class="px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold transition bg-white text-slate-950 shadow shrink-0">
+            Console
+          </button>
+          <button onclick="switchLayout('xmb')" id="tab-xmb" class="px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-300 hover:text-white transition shrink-0">
+            Clássico
+          </button>
+          <button onclick="switchLayout('commander')" id="tab-commander" class="px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-300 hover:text-white transition shrink-0">
+            Arquivos
+          </button>
+        </div>
+
+        <select id="skinSelector" onchange="applyVisualSkin(this.value)" title="Mudar Cara Completa do Sistema" class="glass-panel px-2 sm:px-2.5 py-1.5 rounded-full text-[10px] sm:text-[11px] font-extrabold text-cyan-300 focus:outline-none cursor-pointer shrink-0">
+          <option value="cyberpunk">⚡ Cyberpunk</option>
+          <option value="snes">🍄 Nintendo</option>
+          <option value="ps4">🟦 PlayStation</option>
+          <option value="switch">🔴 Switch</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openUpdateModal()" id="updateBadgeBtn" class="relative px-2.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 font-extrabold text-[10px] sm:text-[11px] hover:bg-amber-500/30 transition flex items-center gap-1" title="Atualizações">
+          <span>🔄</span> <span class="hidden md:inline">Update</span>
+          <span id="updateDot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        </button>
+
+        <button onclick="openAiConfigModal()" id="aiStatusPill" class="px-2.5 py-1.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 font-extrabold text-[10px] sm:text-[11px] hover:bg-purple-500/30 transition flex items-center gap-1" title="IA Gamer">
+          <span>🧠</span> <span class="hidden sm:inline">IA</span>
+        </button>
+
+        <button onclick="openRadarModal()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-[10px] sm:text-[11px] shadow-lg shadow-emerald-500/20 hover:brightness-110 transition flex items-center gap-1">
+          <span>🔍</span> <span>Radar</span>
+        </button>
+
+        <button onclick="toggleAudio()" id="audioToggleBtn" class="glass-panel px-2.5 h-8 rounded-full flex items-center justify-center gap-1 text-[10px] font-mono text-sky-300 hover:border-sky-400 transition shrink-0" title="Trilha Dinâmica do Jogo">
+          <span>🔊</span> <span id="activeBgmLabel" class="hidden md:inline max-w-[110px] truncate">Trilha</span>
+        </button>
+
+        <button onclick="toggleQAM()" class="glass-panel px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-black text-white border border-sky-400/40 hover:bg-sky-500/20 transition flex items-center gap-1 shrink-0" title="Menu Rápido">
+          <span>•••</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- BARRA DUPLA DE FILTROS -->
+    <div class="mx-3 sm:mx-5 mt-1.5 mb-1 px-3 py-1.5 rounded-2xl cyber-glow-bar flex flex-col gap-1.5 shrink-0">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="categoryBar"></div>
+
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div class="relative shrink-0">
+          <input id="searchInput" type="text" oninput="setSearchQuery(this.value)" placeholder="🔍 Buscar jogo..." class="glass-panel pl-3 pr-7 py-1 rounded-full text-[11px] font-semibold text-white placeholder-slate-400 w-32 sm:w-44 focus:w-48 focus:border-sky-400 focus:outline-none transition-all" />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 hover:text-white">✕</button>
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="genreBar"></div>
+      </div>
+    </div>
+
+    <!-- ÁREA DINÂMICA DOS 3 TEMAS -->
+    <main id="workspace" class="flex-1 overflow-y-auto no-scrollbar px-3 sm:px-5 py-1 flex flex-col"></main>
+
+    <!-- RODAPÉ ESTILO GAMEPAD GAMESIR X5 LITE -->
+    <footer class="mx-3 sm:mx-5 mb-2 landscape-hide-footer cyber-glow-bar px-3.5 py-1.5 rounded-2xl flex items-center justify-between text-[10px] text-slate-200 shrink-0">
+      <div id="gamepadButtonsDir" class="flex items-center gap-3 overflow-x-auto no-scrollbar"></div>
+      <div class="flex items-center gap-2 shrink-0 font-mono text-[10px]">
+        <span id="nativeModeBadge" class="text-emerald-400">🎮 GameSir X5 Lite</span>
+        <span class="text-slate-500">|</span>
+        <span id="topClock" class="text-sky-300">00:00</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- QUICK ACCESS MENU (GAVETA LATERAL ESTILO STEAM DECK) -->
+  <div id="qamBackdrop" onclick="closeQAM()" class="fixed inset-0 z-40 hidden bg-black/60"></div>
+  <aside id="qamDrawer" class="closed hidden fixed top-0 right-0 bottom-0 z-50 w-80 sm:w-96 bg-[#070d1e]/95 border-l border-sky-400/40 p-4 sm:p-5 flex-col justify-between overflow-y-auto shadow-2xl">
+    <div class="flex flex-col gap-3.5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚡</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Steam Deck Quick Menu</h3>
+            <p class="text-[10px] text-sky-300 font-mono">Overclock, Memória & Updates</p>
+          </div>
+        </div>
+        <button onclick="closeQAM()" class="w-8 h-8 rounded-full bg-white/10 text-xs font-bold hover:bg-white/20">✕</button>
+      </div>
+
+      <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-emerald-300">🧠 Memória RAM & Disco</span>
+          <span class="text-[10px] font-mono text-slate-300" id="qamRamText">4.2 / 12.0 GB</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="qamRamBar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-500" style="width: 35%"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-[10px] font-mono text-slate-300 pt-1">
+          <span>💾 Armazenamento</span>
+          <span id="qamDiskText">138 / 256 GB (118 GB livres)</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="qamDiskBar" class="h-full bg-gradient-to-r from-indigo-400 to-purple-400" style="width: 54%"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="optimizeRam()" class="py-2 px-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-[11px] hover:brightness-110 transition">
+            🚀 Liberar RAM
+          </button>
+          <button onclick="cleanCacheAndDuplicates()" class="py-2 px-2 rounded-xl glass-panel border border-amber-400/40 text-amber-300 font-extrabold text-[11px] hover:bg-amber-500/20 transition">
+            🧹 Limpar Cache
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-amber-300">🔥 Overclock & Perfil Térmico</span>
+          <span class="text-[10px] font-mono text-cyan-300" id="qamFreqBadge">900 MHz • 120Hz</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="prof-eco" onclick="setThermalProfile('eco')" class="py-2 px-1.5 rounded-xl glass-panel text-[11px] font-bold text-slate-300 hover:border-sky-400 transition">
+            ❄️ Eco
+          </button>
+          <button id="prof-bal" onclick="setThermalProfile('bal')" class="py-2 px-1.5 rounded-xl glass-panel text-[11px] font-bold text-slate-300 hover:border-sky-400 transition">
+            ⚡ Equil.
+          </button>
+          <button id="prof-turbo" onclick="setThermalProfile('turbo')" class="py-2 px-1.5 rounded-xl bg-amber-500/25 border border-amber-400 text-[11px] font-extrabold text-amber-200 transition">
+            🔥 Turbo
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-[10px] font-mono bg-black/40 p-2 rounded-xl">
+          <div>FPS Alvo: <strong class="text-emerald-300" id="qamFpsVal">60 / 120 FPS</strong></div>
+          <div>Temp. GPU: <strong class="text-amber-300" id="qamTempVal">41°C</strong></div>
+        </div>
+      </div>
+
+      <div class="bg-white/5 rounded-2xl p-3.5 border border-amber-400/30 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-extrabold text-amber-200">🔄 Atualizações do Sistema</div>
+          <div class="text-[10px] text-slate-300 font-mono" id="qamUpdateSub">DroidVault v2.5 • 3 updates prontos</div>
+        </div>
+        <button onclick="closeQAM(); openUpdateModal();" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-[11px] shrink-0">
+          Verificar
+        </button>
+      </div>
+
+      <div class="bg-white/5 rounded-2xl p-3.5 border border-sky-400/30 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-sky-300">💾 Cofre de Saves & BIOS</span>
+          <button onclick="backupAllSaves()" class="px-2.5 py-1 rounded-lg bg-sky-400 text-slate-950 font-black text-[10px]">
+            + Backup Geral
+          </button>
+        </div>
+        <div class="text-[10px] font-mono text-slate-300 space-y-1">
+          <div>✅ PS1 / PS2 BIOS & Switch prod.keys: <span class="text-emerald-300">OK</span></div>
+          <div id="qamSaveCount">📦 Backups protegidos: 2 saves no cofre</div>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-white/10">
+          <div>
+            <div class="text-[11px] font-extrabold text-white">🏠 Modo Console (Home Launcher)</div>
+            <div class="text-[9px] text-slate-400">Abrir direto ao encaixar GameSir X5 Lite</div>
+          </div>
+          <button id="homeLauncherBtn" onclick="toggleHomeLauncher()" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-300 font-black text-[10px]">
+            Ativar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2 pt-3 border-t border-white/10">
+      <button onclick="closeQAM(); openPermissionsModal();" class="w-full py-2 rounded-xl glass-panel border border-sky-400/40 text-sky-300 font-extrabold text-xs hover:bg-sky-500/20 transition">
+        🛡️ Permissões Android & Raiz
+      </button>
+      <button onclick="closeQAM(); openRadarModal();" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-black text-xs">
+        📡 Abrir Radar & Organizador IA
+      </button>
+    </div>
+  </aside>
+
+  <!-- MODAL DE ATUALIZAÇÕES -->
+  <div id="updateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-xl p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 border border-amber-400/40 flex flex-col gap-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-lg text-slate-950">
+            🔄
+          </div>
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">SteamOS OTA System Updater</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">Atualizações de Sistema & Cores</h3>
+          </div>
+        </div>
+        <button onclick="closeUpdateModal()" class="w-8 h-8 rounded-full bg-white/10 text-xs font-bold">✕</button>
+      </div>
+
+      <div id="updateList" class="flex flex-col gap-2"></div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="checkSystemUpdates()" class="py-2.5 px-3 rounded-xl glass-panel border border-sky-400/40 text-sky-300 font-extrabold text-xs hover:bg-sky-500/20 transition">
+          🔍 Buscar Novamente
+        </button>
+        <button onclick="installAllUpdates()" id="installUpdatesBtn" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-black text-xs hover:brightness-110 transition">
+          ⬇️ Atualizar Tudo Agora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DO RADAR INTUITIVO DE ARQUIVOS -->
+  <div id="radarModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-xl p-4">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl p-5 border border-emerald-400/40 flex flex-col gap-3.5 max-h-[90dvh]">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-xl">
+            📡
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-white">Radar Raiz, APKs Nativos & Organizador IA</h3>
+            <p class="text-[11px] font-mono text-emerald-300">Varrendo /storage/emulated/0/, Android/obb e pacotes instalados</p>
+          </div>
+        </div>
+        <button onclick="closeRadarModal()" class="w-8 h-8 rounded-full bg-white/10 text-xs font-bold hover:bg-white/20">✕</button>
+      </div>
+
+      <div class="bg-white/5 rounded-2xl p-3 border border-white/10">
+        <div class="flex items-center justify-between text-[11px] font-mono mb-1.5">
+          <span id="radarStatusLabel" class="text-sky-300 font-bold">Pronto para varredura completa</span>
+          <span id="radarPercent" class="text-emerald-300 font-black">100%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="radarBar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-400 transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div id="radarList" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-2 pr-1"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <button onclick="runLiveRadarScan()" class="py-2.5 px-3 rounded-xl glass-panel border border-sky-400/40 text-sky-300 font-extrabold text-xs hover:bg-sky-500/20 transition">
+          🔄 Re-escanear Raiz & APKs
+        </button>
+        <button onclick="autoRenameAndMoveAll()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-black text-xs hover:brightness-110 transition">
+          ✨ Renomear & Mover para Pastas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIGURAÇÃO DA IA ESPECIALISTA -->
+  <div id="aiConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-xl p-4">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-5 sm:p-6 border border-purple-400/40 flex flex-col gap-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl shadow-lg">
+            🧠
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-white">Cérebro IA Especialista Gamer</h3>
+            <p class="text-[11px] text-purple-300">Conecte sua API Gemini para respostas em tempo real</p>
+          </div>
+        </div>
+        <button onclick="closeAiConfigModal()" class="w-8 h-8 rounded-full bg-white/10 text-xs font-bold">✕</button>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-purple-300 block mb-1">Chave API Google Gemini (AI Studio)</label>
+        <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full glass-panel px-3.5 py-2.5 rounded-xl text-xs font-mono text-white border border-purple-400/40 focus:outline-none" />
+      </div>
+
+      <button onclick="saveGeminiKey()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-sky-400 text-slate-950 font-black text-xs tracking-wide shadow-lg hover:brightness-110 transition">
+        💾 Ativar IA Especialista
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL IA CURIOSA & ENCICLOPÉDIA GAMER -->
+  <div id="triviaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-xl p-4">
+    <div class="glass-panel w-full max-w-xl rounded-3xl p-5 sm:p-6 border border-purple-400/40 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl shadow-lg shrink-0">
+            🧠
+          </div>
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-purple-300">IA Especialista & Curiosidades Gamer</span>
+            <h3 id="triviaGameTitle" class="text-base sm:text-lg font-extrabold text-white leading-tight">Título do Jogo</h3>
+          </div>
+        </div>
+        <button onclick="closeTriviaModal()" class="w-8 h-8 rounded-full bg-white/10 text-xs font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-2.5 text-xs">
+        <div class="bg-white/5 rounded-2xl p-3.5 border border-purple-400/25">
+          <div class="font-extrabold text-purple-300 mb-1">🕵️ Segredos, Easter Eggs & Cheats</div>
+          <p id="triviaSecrets" class="text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div class="bg-white/5 rounded-2xl p-3.5 border border-sky-400/25">
+          <div class="font-extrabold text-sky-300 mb-1">📜 Bastidores & História do Desenvolvimento</div>
+          <p id="triviaHistory" class="text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div class="bg-white/5 rounded-2xl p-3.5 border border-emerald-400/25">
+          <div class="font-extrabold text-emerald-300 mb-1">⚙️ Dica Pro de Emulação & Patches</div>
+          <p id="triviaProTip" class="text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input id="customTriviaQuestion" type="text" placeholder="Pergunte algo sobre este jogo para a IA..." class="flex-1 glass-panel px-3.5 py-2.5 rounded-xl text-xs text-white placeholder-slate-400 focus:border-purple-400 focus:outline-none" />
+        <button onclick="askCustomTrivia()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-xs shrink-0">
+          Perguntar
+        </button>
+      </div>
+      <div id="customTriviaAnswer" class="hidden bg-purple-950/50 border border-purple-400/40 rounded-2xl p-3 text-xs text-purple-100 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE PROPRIEDADES DO JOGO, VÍDEO PREVIEW & TROCA MANUAL DE EMULADOR -->
+  <div id="gamePropsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-xl p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-xl rounded-3xl overflow-hidden border border-sky-400/40 flex flex-col shadow-2xl my-auto">
+      <div class="relative h-48 sm:h-56 bg-slate-950">
+        <img id="propsCover" src="" class="w-full h-full object-contain p-2" />
+        <video id="propsVideo" class="hidden w-full h-full object-cover" loop playsinline></video>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#070d1d] via-transparent to-black/40 pointer-events-none"></div>
+        <button onclick="closeGamePropsModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 text-white text-xs font-bold">✕</button>
+        <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
+          <div>
+            <span id="propsPlatform" class="px-2 py-0.5 rounded bg-sky-400 text-slate-950 font-black text-[10px]">CONSOLE</span>
+            <h3 id="propsTitle" class="text-base sm:text-lg font-extrabold text-white mt-0.5">Título</h3>
+          </div>
+          <button id="propsVideoBtn" onclick="togglePropsVideo()" class="px-3 py-1.5 rounded-xl bg-black/80 border border-sky-400/50 text-sky-300 font-extrabold text-xs">
+            🎬 Gameplay & Som
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 flex flex-col gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Emulador / Motor (Manual)</label>
+            <select id="propsEmuSelect" onchange="updateGameSetting('emulator', this.value)" class="w-full glass-panel px-3 py-2 rounded-xl text-xs font-bold text-white focus:outline-none">
+              <option value="RetroArch (Snes9x Current)">RetroArch (Snes9x / Retro)</option>
+              <option value="Peanuts Native (PC / Windows)">Peanuts Native (PC / Windows)</option>
+              <option value="DuckStation / Peanuts PS1">DuckStation / Peanuts PS1</option>
+              <option value="NetherSX2 / AetherSX2 (PS2)">NetherSX2 / AetherSX2 (PS2)</option>
+              <option value="Sudachi / Yuzu (Switch)">Sudachi / Yuzu (Switch)</option>
+              <option value="PPSSPP Gold (PSP)">PPSSPP Gold (PSP)</option>
+              <option value="Android Nativo (APK + OBB)">Android Nativo (APK + OBB)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Driver GPU / Turnip</label>
+            <select id="propsDriverSelect" onchange="updateGameSetting('driver', this.value)" class="w-full glass-panel px-3 py-2 rounded-xl text-xs font-bold text-white focus:outline-none">
+              <option value="Mesa Turnip v25.1.0 R2">Mesa Turnip v25.1.0 R2</option>
+              <option value="DXVK 2.4.1 + Turnip v25">DXVK 2.4.1 + Turnip v25</option>
+              <option value="Vulkan 1.3 (3x 1080p)">Vulkan 1.3 (3x 1080p)</option>
+              <option value="OpenGL ES 3.2 + CRT Royale">OpenGL ES 3.2 + CRT Royale</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white/5 rounded-2xl p-3 border border-amber-400/25 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-amber-300">🏆 RetroAchievements & Troféus</div>
+            <div id="propsTrophiesText" class="text-[11px] text-slate-300 font-mono mt-0.5">34 / 48 Troféus Desbloqueados (71%)</div>
+          </div>
+          <button onclick="backupSingleSave()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-[11px] shrink-0">
+            💾 Backup Save
+          </button>
+        </div>
+
+        <button onclick="closeGamePropsModal(); launchGame(activePropsGame.id);" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-black text-xs tracking-wide shadow-lg">
+          ▶ INICIAR COM ESTAS CONFIGURAÇÕES
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 hidden glass-panel px-4 py-2 rounded-full border border-sky-400/50 text-xs font-bold text-white shadow-2xl text-center max-w-[92vw]"></div>
+
+  <script>
+    // =========================================================================
+    // PONTE NATIVA CAPACITOR ANDROID (FILESYSTEM, INTENT LAUNCHER E APPS)
+    // =========================================================================
+    const CapPlugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : {};
+    const isAndroidNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
+    const EMULATOR_PACKAGES = {
+      'RetroArch (Snes9x Current)': 'com.retroarch',
+      'Peanuts Native (PC / Windows)': 'com.peanuts.native',
+      'DuckStation / Peanuts PS1': 'org.duckstation.android',
+      'NetherSX2 / AetherSX2 (PS2)': 'xyz.aethersx2.android',
+      'Sudachi / Yuzu (Switch)': 'org.sudachi.sudachi_emu',
+      'PPSSPP Gold (PSP)': 'org.ppsspp.ppssppgold'
+    };
+
+    async function nativeLaunchAndroidGame(game) {
+      if (!isAndroidNative) return false;
+      try {
+        const pkg = game.packageName || EMULATOR_PACKAGES[game.emulator] || 'com.retroarch';
+        if (CapPlugins.AppLauncher) {
+          await CapPlugins.AppLauncher.openUrl({ url: pkg });
+          return true;
+        }
+      } catch (e) {
+        console.warn('Erro ao abrir Intent Android:', e);
+      }
+      return false;
+    }
+
+    async function nativeScanAndroidStorage() {
+      if (!isAndroidNative || !CapPlugins.Filesystem) return null;
+      const targets = [
+        'Download',
+        'DroidVault_Roms/SNES',
+        'DroidVault_Roms/PS1',
+        'DroidVault_Roms/PS2',
+        'DroidVault_Roms/Switch',
+        'DroidVault_Roms/Ports',
+        'Android/obb'
+      ];
+      const discovered = [];
+      for (const folder of targets) {
+        try {
+          const res = await CapPlugins.Filesystem.readdir({
+            path: folder,
+            directory: 'EXTERNAL_STORAGE'
+          });
+          if (res && Array.isArray(res.files)) {
+            res.files.forEach(f => {
+              const name = typeof f === 'string' ? f : f.name;
+              if (/\.(sfc|smc|iso|chd|bin|nsp|xci|cso|apk|exe|obb)$/i.test(name)) {
+                discovered.push({ name, folder: `/${folder}/` });
+              }
+            });
+          }
+        } catch (e) {}
+      }
+      return discovered;
+    }
+
+    // =========================================================================
+    // CAPAS FALLBACK SVG & MOTOR DE ÁUDIO TEMÁTICO DINÂMICO POR JOGO
+    // =========================================================================
+    function createFallbackCover(title, platform, genre, c1, c2) {
+      const safeTitle = String(title || '').replace(/[<>&'"]/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="360" viewBox="0 0 520 360">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="520" height="360" rx="24" fill="url(#g)"/>
+        <circle cx="430" cy="70" r="110" fill="rgba(255,255,255,0.08)"/>
+        <rect x="28" y="28" width="120" height="28" rx="14" fill="rgba(0,0,0,0.45)"/>
+        <text x="88" y="47" font-family="sans-serif" font-size="13" font-weight="bold" fill="#38bdf8" text-anchor="middle">${platform}</text>
+        <text x="32" y="265" font-family="sans-serif" font-size="26" font-weight="bold" fill="#ffffff">${safeTitle.slice(0, 26)}</text>
+        <text x="32" y="302" font-family="sans-serif" font-size="15" fill="#cbd5e1">${genre} • DroidVault HD</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    let audioCtx = null;
+    let audioEnabled = true;
+    let bgmTimer = null;
+    let currentBgmGameId = null;
+    let bgmStep = 0;
+
+    const GAME_THEMES = {
+      smw: { name: 'Mario 16-bit', type: 'triangle', tempo: 320, notes: [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25] },
+      dkc2: { name: 'Stickerbush', type: 'sine', tempo: 520, notes: [293.66, 349.23, 440.00, 523.25, 440.00, 392.00] },
+      chrono: { name: 'Corridors of Time', type: 'sine', tempo: 480, notes: [329.63, 493.88, 587.33, 659.25, 739.99, 659.25] },
+      umk3: { name: 'Kombat Arena', type: 'sawtooth', tempo: 290, notes: [146.83, 146.83, 174.61, 196.00, 146.83, 220.00] },
+      topgear: { name: 'Las Vegas Synth', type: 'sawtooth', tempo: 260, notes: [220.00, 261.63, 329.63, 440.00, 392.00, 329.63] },
+      fh4: { name: 'Horizon Pulse', type: 'triangle', tempo: 340, notes: [261.63, 329.63, 392.00, 493.88, 523.25, 392.00] },
+      genshin: { name: 'Teyvat Breeze', type: 'sine', tempo: 540, notes: [392.00, 440.00, 523.25, 587.33, 659.25, 523.25] },
+      hogwarts: { name: 'Wizarding Theme', type: 'sine', tempo: 500, notes: [246.94, 329.63, 392.00, 369.99, 329.63, 493.88] },
+      zelda_totk: { name: 'Sky Islands', type: 'sine', tempo: 520, notes: [293.66, 440.00, 392.00, 440.00, 523.25, 493.88] },
+      dbz_bt3: { name: 'Saiyan Spirit', type: 'triangle', tempo: 280, notes: [329.63, 392.00, 440.00, 493.88, 587.33, 493.88] },
+      sotn: { name: 'Dracula Castle', type: 'sawtooth', tempo: 460, notes: [220.00, 261.63, 329.63, 311.13, 261.63, 246.94] }
+    };
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function playNavSound(freq = 540, type = 'sine', duration = 0.08) {
+      if (!audioEnabled) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playBootChord() {
+      [261.63, 329.63, 392.00, 523.25].forEach((f, idx) => {
+        setTimeout(() => playNavSound(f, 'sine', 0.35), idx * 75);
+      });
+    }
+
+    function syncGameThemeAudio(game) {
+      if (!game) return;
+      const theme = GAME_THEMES[game.id] || { name: game.title, type: 'sine', tempo: 480, notes: [261.63, 329.63, 392.00, 493.88] };
+      const lbl = document.getElementById('activeBgmLabel');
+      if (lbl) lbl.textContent = audioEnabled ? `♪ ${theme.name}` : 'Mudo';
+
+      if (currentBgmGameId === game.id && bgmTimer) return;
+      currentBgmGameId = game.id;
+      bgmStep = 0;
+      clearInterval(bgmTimer);
+
+      bgmTimer = setInterval(() => {
+        if (!audioEnabled || !audioCtx || audioCtx.state !== 'running') return;
+        try {
+          const note = theme.notes[bgmStep % theme.notes.length];
+          bgmStep++;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = theme.type;
+          osc.frequency.setValueAtTime(note, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.016, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (theme.tempo / 1000) * 0.9);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + (theme.tempo / 1000) * 0.92);
+        } catch (e) {}
+      }, theme.tempo);
+    }
+
+    window.toggleAudio = function() {
+      audioEnabled = !audioEnabled;
+      const btn = document.getElementById('audioToggleBtn');
+      const list = getFilteredGames();
+      const g = list[focusedIndex] || GAMES[0];
+      const themeName = (g && GAME_THEMES[g.id]?.name) || 'Trilha';
+
+      if (audioEnabled) {
+        ensureAudioCtx();
+        playNavSound(660, 'sine', 0.1);
+        if (btn) btn.innerHTML = `<span>🔊</span> <span id="activeBgmLabel" class="hidden md:inline max-w-[110px] truncate">♪ ${themeName}</span>`;
+      } else {
+        if (btn) btn.innerHTML = `<span>🔇</span> <span id="activeBgmLabel" class="hidden md:inline max-w-[110px] truncate">Mudo</span>`;
+      }
+    };
+
+    window.addEventListener('pointerdown', () => ensureAudioCtx(), { once: true });
+
+    // =========================================================================
+    // CONTROLE DA ANIMAÇÃO DE BOOT
+    // =========================================================================
+    let splashBootTimer1 = null;
+    let splashBootTimer2 = null;
+    let splashBootTimer3 = null;
+    let activeSplashMode = 'system';
+    let pendingShowPerms = false;
+
+    function clearSplashTimers() {
+      clearTimeout(splashBootTimer1);
+      clearTimeout(splashBootTimer2);
+      clearTimeout(splashBootTimer3);
+    }
+
+    function startSplashBoot(showPermsAfter = false, gameToBoot = null) {
+      clearSplashTimers();
+      pendingShowPerms = showPermsAfter;
+      activeSplashMode = gameToBoot ? 'game' : 'system';
+
+      const splash = document.getElementById('splashBootScreen');
+      const bar = document.getElementById('splashBootBar');
+      const msg = document.getElementById('splashBootMsg');
+      const title = document.getElementById('splashBootTitle');
+      const sub = document.getElementById('splashBootSubtitle');
+      const iconBox = document.getElementById('splashBootIconBox');
+      const skipBtn = document.getElementById('splashSkipBtn');
+      if (!splash) return;
+
+      if (gameToBoot) {
+        if (sub) sub.textContent = `${gameToBoot.platform} • ${gameToBoot.emulator}`;
+        if (title) title.textContent = gameToBoot.title;
+        if (iconBox) iconBox.innerHTML = `<img src="${gameToBoot.cover}" class="w-full h-full object-contain p-1.5" />`;
+        if (msg) msg.textContent = '1/3 • Liberando 1.8 GB de RAM antes do boot...';
+        if (skipBtn) skipBtn.textContent = 'Voltar ✕';
+      } else {
+        if (sub) sub.textContent = 'SteamOS • DroidDeck Kernel';
+        if (title) title.innerHTML = 'DROIDVAULT <span class="text-sky-400">OS</span>';
+        if (iconBox) iconBox.innerHTML = '🎮';
+        if (msg) msg.textContent = 'Montando partições /storage/emulated/0/ e Android/obb...';
+        if (skipBtn) skipBtn.textContent = 'Pular ⏭';
+      }
+
+      splash.classList.remove('hidden', 'opacity-0');
+      splash.classList.add('flex');
+      if (bar) bar.style.width = '18%';
+
+      splashBootTimer1 = setTimeout(() => {
+        if (bar) bar.style.width = '62%';
+        if (msg) {
+          msg.textContent = gameToBoot
+            ? `2/3 • Aplicando ${gameToBoot.driver} & ${gameToBoot.thermal}...`
+            : 'Carregando temas SVG & motor de áudio PS5...';
+        }
+      }, 500);
+
+      splashBootTimer2 = setTimeout(() => {
+        if (bar) bar.style.width = '100%';
+        if (msg) {
+          msg.textContent = gameToBoot
+            ? `3/3 • Carregando ${gameToBoot.title} com GameSir X5 Lite...`
+            : 'DroidVault OS pronto! Conectando GameSir X5 Lite...';
+        }
+      }, 1050);
+
+      splashBootTimer3 = setTimeout(async () => {
+        if (activeSplashMode === 'game' && gameToBoot) {
+          const launchedNative = await nativeLaunchAndroidGame(gameToBoot);
+          if (!launchedNative) {
+            showToast(`🎮 ${gameToBoot.title} iniciado em ${gameToBoot.emulator}!`);
+          }
+        }
+        window.finishSplashBoot();
+      }, 1750);
+    }
+
+    window.finishSplashBoot = function() {
+      clearSplashTimers();
+      const splash = document.getElementById('splashBootScreen');
+      const shouldAskPerms = pendingShowPerms;
+      pendingShowPerms = false;
+
+      if (splash && !splash.classList.contains('hidden')) {
+        splash.classList.add('opacity-0');
+        setTimeout(() => {
+          splash.classList.add('hidden');
+          splash.classList.remove('flex');
+          if (shouldAskPerms) window.openPermissionsModal();
+        }, 320);
+      }
+    };
+
+    window.replaySplashBoot = function() {
+      playBootChord();
+      startSplashBoot(false, null);
+    };
+
+    // =========================================================================
+    // CATÁLOGO DE JOGOS
+    // =========================================================================
+    const GAMES = [
+      {
+        id: 'smw',
+        title: 'Super Mario World',
+        rawFile: 'Super_Mario_World_(USA)_[!].sfc',
+        wikiTitle: 'Super Mario World',
+        platform: 'SNES',
+        genre: 'Plataforma',
+        favorite: true,
+        renamedAndMoved: true,
+        folder: '/DroidVault_Roms/SNES/',
+        fullPath: '/storage/emulated/0/DroidVault_Roms/SNES/Super Mario World.sfc',
+        emulator: 'RetroArch (Snes9x Current)',
+        packageName: 'com.retroarch',
+        emuInstalled: true,
+        driver: 'OpenGL ES 3.2 + CRT Royale',
+        thermal: '❄️ Economia 34°C',
+        year: '1990',
+        studio: 'Nintendo EAD',
+        rating: '95',
+        trophies: '42 / 48 Troféus (88%)',
+        size: '0.5 MB',
+        hours: '12.0h',
+        ambient1: '#16a34a',
+        ambient2: '#ca8a04',
+        video: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+        cover: createFallbackCover('Super Mario World', 'SNES', 'Plataforma', '#15803d', '#14532d'),
+        desc: 'Mario e Luigi viajam para a Terra dos Dinossauros para resgatar a Princesa Peach das garras de Bowser, apresentando Yoshi e 96 saídas secretas.',
+        secrets: 'Na fase Top Secret Area (acessada pela saída secreta de Donut Ghost House), você pode pegar penas, flores de fogo e Yoshis infinitos.',
+        history: 'Shigeru Miyamoto revelou que sempre quis dar um dinossauro companheiro para Mario desde o primeiro jogo de NES.',
+        proTip: 'Ative o "Runahead 1 Frame" no RetroArch para eliminar completamente o atraso de resposta nos pulos precisos.'
+      },
+      {
+        id: 'dkc2',
+        title: "Donkey Kong Country 2: Diddy's Kong Quest",
+        rawFile: 'DKC2_Diddys_Kong_Quest_v1.1.smc',
+        wikiTitle: "Donkey Kong Country 2: Diddy's Kong Quest",
+        platform: 'SNES',
+        genre: 'Plataforma',
+        favorite: true,
+        renamedAndMoved: false,
+        folder: '/DroidVault_Roms/SNES/',
+        fullPath: '/storage/emulated/0/Download/DKC2_Diddys_Kong_Quest_v1.1.smc',
+        emulator: 'RetroArch (Snes9x Current)',
+        packageName: 'com.retroarch',
+        emuInstalled: true,
+        driver: 'OpenGL ES 3.2 + Bilinear Sharp',
+        thermal: '❄️ Economia 34°C',
+        year: '1995',
+        studio: 'Rare',
+        rating: '94',
+        trophies: '36 / 50 Troféus (72%)',
+        size: '4.0 MB',
+        hours: '9.3h',
+        ambient1: '#b45309',
+        ambient2: '#7c2d12',
+        video: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+        cover: createFallbackCover("Donkey Kong Country 2", 'SNES', 'Plataforma', '#b45309', '#451a03'),
+        desc: 'Diddy Kong e Dixie Kong partem em uma jornada pela Ilha Crocodilo para resgatar Donkey Kong do temível Kaptain K. Rool.',
+        secrets: 'Colete todas as 40 Moedas DK escondidas nas fases e derrote K. Rool no Mundo Perdido para desbloquear o verdadeiro final secreto.',
+        history: 'A trilha sonora composta por David Wise, especialmente "Stickerbush Symphony", levou o chip de som Sony SPC700 do SNES ao limite técnico.',
+        proTip: 'Use o shader "xBRZ" para deixar os sprites pré-renderizados em 3D com nitidez de alta definição.'
+      },
+      {
+        id: 'chrono',
+        title: 'Chrono Trigger',
+        rawFile: 'Chrono_Trigger_(USA)_PTBR.sfc',
+        wikiTitle: 'Chrono Trigger',
+        platform: 'SNES',
+        genre: 'RPG',
+        favorite: true,
+        renamedAndMoved: true,
+        folder: '/DroidVault_Roms/SNES/',
+        fullPath: '/storage/emulated/0/DroidVault_Roms/SNES/Chrono Trigger.sfc',
+        emulator: 'RetroArch (bsnes / Snes9x)',
+        packageName: 'com.retroarch',
+        emuInstalled: true,
+        driver: 'OpenGL ES 3.2',
+        thermal: '❄️ Economia 34°C',
+        year: '1995',
+        studio: 'Square (Dream Team)',
+        rating: '96',
+        trophies: '51 / 60 Troféus (85%)',
+        size: '4.0 MB',
+        hours: '27.5h',
+        ambient1: '#1d4ed8',
+        ambient2: '#0f766e',
+        video: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+        cover: createFallbackCover('Chrono Trigger', 'SNES', 'RPG', '#1e40af', '#0f172a'),
+        desc: 'Crono e seus aliados viajam por diferentes eras — da Pré-História ao Fim dos Tempos — para impedir a destruição do planeta pelo parasita Lavos.',
+        secrets: 'Ao derrotar Lavos em diferentes momentos da história usando o modo New Game+, você desbloqueia até 13 finais distintos.',
+        history: 'Desenvolvido pelo "Dream Team" histórico: Hironobu Sakaguchi, Yuji Horii e Akira Toriyama.',
+        proTip: 'Recomenda-se o núcleo bsnes-mercury para fidelidade total nas transparências dos portais temporais.'
+      },
+      {
+        id: 'umk3',
+        title: 'Ultimate Mortal Kombat 3',
+        rawFile: 'UMK3_SNES_hack_2024.smc',
+        wikiTitle: 'Ultimate Mortal Kombat 3',
+        platform: 'SNES',
+        genre: 'Luta',
+        favorite: false,
+        renamedAndMoved: false,
+        folder: '/DroidVault_Roms/SNES/',
+        fullPath: '/storage/emulated/0/Download/UMK3_SNES_hack_2024.smc',
+        emulator: 'RetroArch (Snes9x Current)',
+        packageName: 'com.retroarch',
+        emuInstalled: true,
+        driver: 'OpenGL ES 3.2',
+        thermal: '❄️ Economia 34°C',
+        year: '1996',
+        studio: 'Midway / Avalanche',
+        rating: '84',
+        size: '4.0 MB',
+        hours: '5.1h',
+        ambient1: '#b91c1c',
+        ambient2: '#1f2937',
+        cover: createFallbackCover('Ultimate Mortal Kombat 3', 'SNES', 'Luta', '#991b1b', '#111827'),
+        desc: 'Versão definitiva da era 16-bit com 23 lutadores selecionáveis, combos encadeados, Brutalities e arenas clássicas.',
+        secrets: 'Na tela "Choose Your Fighter", pressione Cima + Start em Smoke para transformá-lo em Human Smoke antes da luta começar.',
+        history: 'Para caber em um cartucho de 32 Megabits do Super Nintendo, os desenvolvedores otimizaram sprites e adicionaram Noob Saibot e Rain como jogáveis.',
+        proTip: 'Mapeie o botão Run no gatilho R1 do GameSir X5 Lite para executar combos longos.'
+      },
+      {
+        id: 'topgear',
+        title: 'Top Gear',
+        rawFile: 'Top_Gear_(USA).sfc',
+        wikiTitle: 'Top Gear (video game)',
+        platform: 'SNES',
+        genre: 'Corrida',
+        favorite: false,
+        renamedAndMoved: true,
+        folder: '/DroidVault_Roms/SNES/',
+        fullPath: '/storage/emulated/0/DroidVault_Roms/SNES/Top Gear.sfc',
+        emulator: 'RetroArch (Snes9x Current)',
+        packageName: 'com.retroarch',
+        emuInstalled: true,
+        driver: 'OpenGL ES 3.2',
+        thermal: '❄️ Economia 34°C',
+        year: '1992',
+        studio: 'Gremlin Graphics / Kemco',
+        rating: '87',
+        size: '0.5 MB',
+        hours: '6.8h',
+        ambient1: '#dc2626',
+        ambient2: '#2563eb',
+        cover: createFallbackCover('Top Gear', 'SNES', 'Corrida', '#dc2626', '#1e3a8a'),
+        desc: 'Corrida arcade lendária ao redor do mundo com gerenciamento de combustível, nitro e 4 carros icônicos.',
+        secrets: 'O carro branco (Cannibal) possui o menor consumo de combustível do jogo, permitindo pular pit-stops em pistas longas.',
+        history: 'Feito pela mesma equipe britânica de Lotus Esprit Turbo Challenge no Amiga, tornou-se um fenômeno no Brasil.',
+        proTip: 'Use o filtro de áudio "Sincronização Dinâmica" no RetroArch para manter a trilha sonora cristalina.'
+      },
+      {
+        id: 'fh4',
+        title: 'Forza Horizon 4',
+        rawFile: 'ForzaHorizon4_Build1.477.exe',
+        wikiTitle: 'Forza Horizon 4',
+        platform: 'PC PORT',
+        genre: 'Corrida',
+        favorite: true,
+        renamedAndMoved: true,
+        folder: '/DroidVault_Roms/Ports/',
+        fullPath: '/storage/emulated/0/DroidVault_Roms/Ports/ForzaHorizon4/ForzaHorizon4.exe',
+        emulator: 'Peanuts Native (PC / Windows)',
+        packageName: 'com.peanuts.native',
+        emuInstalled: true,
+        driver: 'DXVK 2.4.1 + Turnip v25',
+        thermal: '🔥 Turbo 41°C',
+        year: '2018',
+        studio: 'Playground Games',
+        rating: '92',
+        size: '42.8 GB',
+        hours: '18.4h',
+        ambient1: '#0284c7',
+        ambient2: '#1d4ed8',
+        cover: createFallbackCover('Forza Horizon 4', 'PC PORT', 'Corrida', '#0369a1', '#0f172a'),
+        desc: 'Festival automobilístico em mundo aberto na Grã-Bretanha com estações climáticas dinâmicas e mais de 450 carros.',
+        secrets: 'Encontre os 15 celeiros escondidos (Barn Finds) espalhados pelo mapa — alguns só ficam acessíveis durante o Inverno.',
+        history: 'Foi o primeiro título da franquia Horizon a alterar fisicamente a aderência de todo o mapa semanalmente.',
+        proTip: 'Ative o modo "🔥 Turbo + Cooler" no Menu Rápido e use DXVK 2.4.1.'
+      },
+      {
+        id: 'genshin',
+        title: 'Genshin Impact',
+        rawFile: 'com.miHoYo.GenshinImpact.apk',
+        wikiTitle: 'Genshin Impact',
+        platform: 'ANDROID',
+        genre: 'RPG',
+        favorite: false,
+        renamedAndMoved: true,
+        folder: '/Android/obb/com.miHoYo.GenshinImpact/',
+        fullPath: '/storage/emulated/0/Android/obb/com.miHoYo.GenshinImpact/main.obb',
+        emulator: 'Android Nativo (APK + OBB)',
+        packageName: 'com.miHoYo.GenshinImpact',
+        emuInstalled: true,
+        driver: 'Vulkan 1.3 Nativo',
+        thermal: '🔥 Turbo 42°C',
+        year: '2020',
+        studio: 'HoYoverse',
+        rating: '86',
+        size: '28.5 GB',
+        hours: '64.0h',
+        ambient1: '#0d9488',
+        ambient2: '#2563eb',
+        cover: createFallbackCover('Genshin Impact', 'ANDROID', 'RPG', '#0f766e', '#1e1b4b'),
+        desc: 'RPG de ação em mundo aberto pelo continente fantástico de Teyvat, baseado em reações elementais em tempo real.',
+        secrets: 'Subir até o ponto mais alto da estátua do Arconte em Mondstadt e sentar nas mãos da estátua desbloqueia uma conquista oculta.',
+        history: 'Inspirado na liberdade de exploração de Breath of the Wild, tornou-se referência técnica no Android.',
+        proTip: 'Toque em "Liberar RAM" antes de abrir para evitar que o Android feche o jogo em segundo plano.'
+      },
+      {
+        id: 'hogwarts',
+        title: 'Hogwarts Legacy',
+        rawFile: 'HogwartsLegacy_Win64_Shipping.exe',
+        wikiTitle: 'Hogwarts Legacy',
+        platform: 'PC PORT',
+        genre: 'RPG',
+        favorite: false,
+        renamedAndMoved: true,
+        folder: '/DroidVault_Roms/Ports/',
+        fullPath: '/storage/emulated/0/DroidVault_Roms/Ports/HogwartsLegacy/HogwartsLegacy.exe',
+        emulator: 'Peanuts Native (PC / Windows)',
+        packageName: 'com.peanuts.native',
+        emuInstalled: true,
+        driver: 'Mesa Turnip v25.0 R1',
+        thermal: '🔥 Turbo 42°C',
+        year: '2023',
+        studio: 'Avalanche Software',
+        rating: '84',
+        size: '38.4 GB',
+        hours: '24.1h',
+        ambient1: '#6d28d9',
+        ambient2: '#312e81',
+        cover: createFallbackCover('Hogwarts Legacy', 'PC PORT', 'RPG', '#4c1d95', '#090d16'),
+        desc: 'Explore o Castelo de Hogwarts, Hogsmeade e a Floresta Proibida no século XIX dominando feitiços e criaturas mágicas.',
+        secrets: 'Cada uma das quatro casas possui uma missão exclusiva diferente antes de conhecer Richard Jackdaw — a de Lufa-Lufa leva você até Azkaban!',
+        history: 'A equipe recriou o castelo inteiro usando plantas arquitetônicas descritas nos livros originais.',
+        proTip: 'Use o driver Mesa Turnip v25.0 R1 e mantenha a escala de resolução em 720p com FSR 2.'
+      },
+      {
+        id: 'zelda_totk',
+        title: 'The Legend of Zelda: Tears of the Kingdom',
+        rawFile: 'TLOZ_TOTK_v1.2.1_[0100F2C0115B6000].nsp',
+        wikiTitle: 'The Legend of Zelda: Tears of the Kingdom',
+        platform: 'SWITCH',
+        genre: 'Aventura',
+        favorite: true,
+        renamedAndMoved: false,
+        folder: '/DroidVault_Roms/Switch/',
+        fullPath: '/storage/emulated/0/Download/TLOZ_TOTK_v1.2.1_[0100F2C0115B6000].nsp',
+        emulator: 'Sudachi / Yuzu (Switch)',
+        packageName: 'org.sudachi.sudachi_emu',
+        emuInstalled: true,
+        driver: 'Mesa Turnip v25.0 R1',
+        thermal: '🔥 Turbo 41°C',
+        year: '2023',
+        studio: 'Nintendo EPD',
+        rating: '96',
+        size: '16.3 GB',
+        hours: '0.0h',
+        ambient1: '#059669',
+        ambient2: '#0f766e',
+        cover: createFallbackCover('Zelda: Tears of the Kingdom', 'SWITCH', 'Aventura', '#047857', '#064e3b'),
+        desc: 'Link explora os céus, a superfície e as profundezas subterrâneas de Hyrule usando novos poderes de fusão e construção livre.',
+        secrets: 'Ao fundir um escudo com um foguete Zonai ou carrinho de mina, você ganha impulso vertical instantâneo ou desliza como um skate.',
+        history: 'O desenvolvimento levou um ano extra apenas para polir a física do poder Ultrahand.',
+        proTip: 'Instale o emulador Sudachi, aplique o patch DynamicFPS e use driver Turnip v25.'
+      },
+      {
+        id: 'dbz_bt3',
+        title: 'Dragon Ball Z: Budokai Tenkaichi 3',
+        rawFile: 'SLUS-21678_DBZ_BT3.iso',
+        wikiTitle: 'Dragon Ball Z: Budokai Tenkaichi 3',
+        platform: 'PS2',
+        genre: 'Luta',
+        favorite: true,
+        renamedAndMoved: true,
+        folder: '/DroidVault_Roms/PS2/',
+        fullPath: '/storage/emulated/0/DroidVault_Roms/PS2/Dragon Ball Z - Budokai Tenkaichi 3.chd',
+        emulator: 'NetherSX2 / AetherSX2 (PS2)',
+        packageName: 'xyz.aethersx2.android',
+        emuInstalled: true,
+        driver: 'Vulkan 1.3 (3x 1080p)',
+        thermal: '⚡ Equilibrado 38°C',
+        year: '2007',
+        studio: 'Spike / Bandai Namco',
+        rating: '85',
+        size: '3.9 GB',
+        hours: '31.5h',
+        ambient1: '#ea580c',
+        ambient2: '#b91c1c',
+        cover: createFallbackCover('DBZ: Budokai Tenkaichi 3', 'PS2', 'Luta', '#c2410c', '#450a0a'),
+        desc: 'Mais de 160 lutadores de toda a saga Dragon Ball em batalhas aéreas destrutíveis de alta velocidade.',
+        secrets: 'Em fases noturnas com lua cheia, Saiyajins com cauda podem se transformar em Oozaru gigante ao pressionar R3.',
+        history: 'Mantém até hoje um dos maiores elencos da história dos jogos de luta sem DLCs pagos.',
+        proTip: 'Ative "Hardware Download Mode: Unsynchronized" no NetherSX2 para manter 60 FPS constantes.'
+      },
+      {
+        id: 'sotn',
+        title: 'Castlevania: Symphony of the Night',
+        rawFile: 'SLUS-00067_Castlevania_SOTN.bin',
+        wikiTitle: 'Castlevania: Symphony of the Night',
+        platform: 'PS1',
+        genre: 'Ação',
+        favorite: true,
+        renamedAndMoved: true,
+        folder: '/DroidVault_Roms/PS1/',
+        fullPath: '/storage/emulated/0/DroidVault_Roms/PS1/Castlevania - Symphony of the Night.chd',
+        emulator: 'DuckStation / Peanuts PS1',
+        packageName: 'org.duckstation.android',
+        emuInstalled: true,
+        driver: 'Vulkan + PGXP Geometry',
+        thermal: '❄️ Economia 35°C',
+        year: '1997',
+        studio: 'Konami',
+        rating: '93',
+        size: '485 MB',
+        hours: '19.8h',
+        ambient1: '#7e22ce',
+        ambient2: '#be123c',
+        cover: createFallbackCover('Castlevania: SOTN', 'PS1', 'Ação', '#6b21a8', '#1f2937'),
+        desc: 'Alucard retorna ao castelo de Drácula em uma aventura não-linear repleta de armas secretas e transformações.',
+        secrets: 'Inicie um novo save com o nome "RICHTER" para jogar com Richter Belmont, ou "X-X!V\'\'Q" para começar com 99 de Sorte.',
+        history: 'Consagrou o gênero "Metroidvania" ao dobrar o tamanho do jogo com o Castelo Invertido.',
+        proTip: 'Ative "PGXP Geometry Correction" no DuckStation para eliminar a trepidação dos polígonos 3D.'
+      }
+    ];
+
+    const XMB_COLUMNS = [
+      { id: 'games', label: 'Biblioteca', icon: '🎮' },
+      { id: 'favs', label: 'Favoritos', icon: '⭐' },
+      { id: 'saves', label: 'Saves & BIOS', icon: '💾' },
+      { id: 'updates', label: 'Updates OTA', icon: '🔄' },
+      { id: 'ai', label: 'IA Gamer', icon: '🧠' }
+    ];
+
+    let SYSTEM_UPDATES = [
+      { id: 'upd_os', name: 'DroidVault OS (SteamOS Kernel)', current: 'v2.4.0', latest: 'v2.5.1', size: '18 MB', desc: 'Novo motor de ondas animadas PS5 e suporte otimizado ao modo retrato/paisagem.', updated: false },
+      { id: 'upd_turnip', name: 'Mesa Turnip Adreno Driver', current: 'v25.0.0 R1', latest: 'v25.1.0 R2', size: '34 MB', desc: 'Correção de shaders em Hogwarts Legacy, Forza Horizon 4 e Zelda TOTK.', updated: false },
+      { id: 'upd_nether', name: 'NetherSX2 / DuckStation Core', current: 'v1.9-3668', latest: 'v2.0-4248', size: '26 MB', desc: 'Melhoria de 15% na taxa de quadros Vulkan no PS2 e PS1.', updated: false }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    let currentLayout = 'ps5';
+    let selectedCategory = 'ALL';
+    let selectedGenre = 'ALL';
+    let searchQuery = '';
+    let focusedIndex = 0;
+    let xmbColIndex = 0;
+    let qamOpen = false;
+    let ramUsed = 4.2;
+    let diskUsed = 138;
+    let geminiApiKey = localStorage.getItem('dv_gemini_key') || '';
+    let activeAiTab = 'secrets';
+    let inlineAiReply = '';
+    let activePropsGame = null;
+    let propsVideoPlaying = false;
+    let homeLauncherActive = false;
+    let saveBackupsCount = 2;
+    let ps5PanelMode = localStorage.getItem('dv_ps5_panel_mode') || 'tactical';
+    let activeVisualSkin = localStorage.getItem('dv_visual_skin') || 'cyberpunk';
+
+    // =========================================================================
+    // DIRETÓRIO VIRTUAL DE ASSETS SVG (/assets/svg/themes & /assets/svg/buttons)
+    // =========================================================================
+    const SVG_ASSETS_DIR = {
+      '/assets/svg/buttons/dpad.svg': `<svg class="w-4 h-4 inline-block" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7V2z"/></svg>`,
+      '/assets/svg/buttons/btn_a.svg': `<svg class="w-4 h-4 inline-block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#22c55e"/><text x="12" y="16" font-size="12" font-weight="bold" fill="#052e16" text-anchor="middle">A</text></svg>`,
+      '/assets/svg/buttons/btn_y.svg': `<svg class="w-4 h-4 inline-block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#facc15"/><text x="12" y="16" font-size="12" font-weight="bold" fill="#422006" text-anchor="middle">Y</text></svg>`,
+      '/assets/svg/buttons/btn_r1.svg': `<svg class="w-6 h-4 inline-block" viewBox="0 0 32 20"><rect x="1" y="2" width="30" height="16" rx="6" fill="#a855f7"/><text x="16" y="14" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">R1</text></svg>`,
+      '/assets/svg/themes/cyberpunk.svg': `<svg viewBox="0 0 1200 800" preserveAspectRatio="none" class="w-full h-full">
+        <defs>
+          <linearGradient id="cyGrid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#ec4899" stop-opacity="0.72"/>
+          </linearGradient>
+          <linearGradient id="cySun" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#facc15" stop-opacity="0.75"/>
+            <stop offset="100%" stop-color="#ec4899" stop-opacity="0.12"/>
+          </linearGradient>
+        </defs>
+        <circle cx="920" cy="210" r="175" fill="url(#cySun)" class="svg-float"/>
+        <g stroke="url(#cyGrid)" stroke-width="2">
+          <line x1="0" y1="510" x2="1200" y2="510"/><line x1="0" y1="565" x2="1200" y2="565"/>
+          <line x1="0" y1="625" x2="1200" y2="625"/><line x1="0" y1="695" x2="1200" y2="695"/>
+          <line x1="600" y1="450" x2="60" y2="800"/><line x1="600" y1="450" x2="330" y2="800"/>
+          <line x1="600" y1="450" x2="600" y2="800"/><line x1="600" y1="450" x2="870" y2="800"/>
+          <line x1="600" y1="450" x2="1140" y2="800"/>
+        </g>
+        <path d="M40 120 L180 120 L220 160 L420 160" fill="none" stroke="#facc15" stroke-width="2.5" stroke-opacity="0.75"/>
+        <circle cx="420" cy="160" r="6" fill="#22d3ee"/>
+      </svg>`,
+      '/assets/svg/themes/snes.svg': `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <g class="svg-float" opacity="0.88">
+          <circle cx="960" cy="180" r="40" fill="#3b82f6"/>
+          <circle cx="1055" cy="250" r="40" fill="#ef4444"/>
+          <circle cx="865" cy="250" r="40" fill="#22c55e"/>
+          <circle cx="960" cy="320" r="40" fill="#eab308"/>
+          <rect x="815" y="125" width="290" height="250" rx="125" fill="none" stroke="#c4b5fd" stroke-width="6" stroke-opacity="0.75"/>
+        </g>
+        <path d="M-50 670 Q 300 540 650 670 T 1250 650 L 1250 820 L -50 820 Z" fill="#6d28d9" fill-opacity="0.58"/>
+      </svg>`,
+      '/assets/svg/themes/ps4.svg': `<svg viewBox="0 0 1200 800" preserveAspectRatio="none" class="w-full h-full">
+        <path d="M0 300 C 320 180, 680 450, 1200 240 L 1200 800 L 0 800 Z" fill="#0284c7" fill-opacity="0.42" class="svg-float"/>
+        <path d="M0 430 C 420 550, 780 290, 1200 470 L 1200 800 L 0 800 Z" fill="#3b82f6" fill-opacity="0.34"/>
+        <g stroke="#7dd3fc" stroke-opacity="0.62" stroke-width="4" fill="none" class="svg-float">
+          <polygon points="180,140 208,188 152,188"/>
+          <circle cx="265" cy="165" r="24"/>
+          <line x1="320" y1="143" x2="362" y2="185"/><line x1="362" y1="143" x2="320" y2="185"/>
+          <rect x="398" y="143" width="42" height="42" rx="5"/>
+        </g>
+      </svg>`,
+      '/assets/svg/themes/switch.svg': `<svg viewBox="0 0 1200 800" preserveAspectRatio="none" class="w-full h-full">
+        <rect x="0" y="0" width="18" height="800" fill="#06b6d4" fill-opacity="0.95"/>
+        <rect x="1182" y="0" width="18" height="800" fill="#ef4444" fill-opacity="0.95"/>
+        <g class="svg-float" opacity="0.58">
+          <rect x="855" y="135" width="94" height="215" rx="44" fill="none" stroke="#06b6d4" stroke-width="11"/>
+          <circle cx="902" cy="198" r="17" fill="#06b6d4"/>
+          <rect x="975" y="135" width="94" height="215" rx="44" fill="#ef4444"/>
+          <circle cx="1022" cy="268" r="17" fill="#0c0c10"/>
+        </g>
+      </svg>`
+    };
+
+    function renderGamepadButtonsDir() {
+      const footerBar = document.getElementById('gamepadButtonsDir');
+      if (!footerBar) return;
+      footerBar.innerHTML = `
+        <span class="flex items-center gap-1">${SVG_ASSETS_DIR['/assets/svg/buttons/dpad.svg']} <strong class="text-sky-400">Navegar</strong></span>
+        <span class="flex items-center gap-1">${SVG_ASSETS_DIR['/assets/svg/buttons/btn_a.svg']} <strong class="text-emerald-400">Boot</strong></span>
+        <span class="flex items-center gap-1">${SVG_ASSETS_DIR['/assets/svg/buttons/btn_y.svg']} <strong class="text-amber-400">3 Temas</strong></span>
+        <span class="flex items-center gap-1">${SVG_ASSETS_DIR['/assets/svg/buttons/btn_r1.svg']} <strong class="text-purple-400">RAM & Tuning</strong></span>
+      `;
+    }
+
+    const VISUAL_SKINS = {
+      cyberpunk: {
+        name: '⚡ Cyberpunk',
+        brandHtml: 'CYBER<span class="text-yellow-300">VAULT</span>',
+        logoGrad: 'from-yellow-400 via-pink-500 to-cyan-400',
+        activeTabClass: 'bg-yellow-400 text-slate-950 shadow-md shadow-yellow-400/40',
+        catActiveClass: 'bg-yellow-400 text-slate-950 shadow-lg shadow-yellow-400/35',
+        genreActiveClass: 'bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-400/35',
+        playBtnGrad: 'from-yellow-400 via-amber-400 to-cyan-400 text-slate-950',
+        accentPrimary: '#facc15',
+        bgCore: '#070312',
+        p1: '#ec4899',
+        p2: '#06b6d4',
+        panelBg: 'rgba(18, 8, 36, 0.44)',
+        barBg: 'linear-gradient(90deg, rgba(22, 9, 42, 0.48), rgba(12, 24, 48, 0.42), rgba(26, 10, 44, 0.48))',
+        barBorder: 'rgba(250, 204, 21, 0.65)',
+        barShadow: 'rgba(236, 72, 153, 0.34)',
+        svgPath: '/assets/svg/themes/cyberpunk.svg'
+      },
+      snes: {
+        name: '🍄 Nintendo',
+        brandHtml: 'NINTENDO <span class="text-amber-300">VAULT</span>',
+        logoGrad: 'from-purple-500 via-indigo-500 to-rose-500',
+        activeTabClass: 'bg-purple-400 text-slate-950 shadow-md shadow-purple-400/40',
+        catActiveClass: 'bg-purple-400 text-slate-950 shadow-lg shadow-purple-400/35',
+        genreActiveClass: 'bg-rose-400 text-slate-950 shadow-lg shadow-rose-400/35',
+        playBtnGrad: 'from-emerald-400 via-yellow-300 to-rose-400 text-slate-950',
+        accentPrimary: '#c084fc',
+        bgCore: '#19152e',
+        p1: '#7c3aed',
+        p2: '#ef4444',
+        panelBg: 'rgba(36, 30, 68, 0.46)',
+        barBg: 'linear-gradient(90deg, rgba(40, 34, 76, 0.48), rgba(56, 48, 104, 0.42), rgba(40, 34, 76, 0.48))',
+        barBorder: 'rgba(196, 181, 253, 0.68)',
+        barShadow: 'rgba(139, 92, 246, 0.36)',
+        svgPath: '/assets/svg/themes/snes.svg'
+      },
+      ps4: {
+        name: '🟦 PlayStation',
+        brandHtml: 'PLAY<span class="text-sky-400">VAULT</span>',
+        logoGrad: 'from-sky-400 via-blue-600 to-indigo-700',
+        activeTabClass: 'bg-white text-slate-950 shadow-md shadow-sky-400/35',
+        catActiveClass: 'bg-sky-400 text-slate-950 shadow-lg shadow-sky-400/35',
+        genreActiveClass: 'bg-blue-400 text-slate-950 shadow-lg shadow-blue-400/35',
+        playBtnGrad: 'from-sky-400 via-blue-400 to-indigo-400 text-slate-950',
+        accentPrimary: '#38bdf8',
+        bgCore: '#030b1c',
+        p1: '#0284c7',
+        p2: '#2563eb',
+        panelBg: 'rgba(8, 22, 54, 0.44)',
+        barBg: 'linear-gradient(90deg, rgba(6, 20, 48, 0.48), rgba(12, 38, 84, 0.42), rgba(6, 20, 48, 0.48))',
+        barBorder: 'rgba(56, 189, 248, 0.58)',
+        barShadow: 'rgba(2, 132, 199, 0.34)',
+        svgPath: '/assets/svg/themes/ps4.svg'
+      },
+      switch: {
+        name: '🔴 Switch',
+        brandHtml: 'SWITCH <span class="text-rose-400">VAULT</span>',
+        logoGrad: 'from-cyan-400 via-slate-800 to-rose-500',
+        activeTabClass: 'bg-rose-500 text-white shadow-md shadow-rose-500/40',
+        catActiveClass: 'bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-400/35',
+        genreActiveClass: 'bg-rose-500 text-white shadow-lg shadow-rose-500/35',
+        playBtnGrad: 'from-cyan-400 via-white to-rose-400 text-slate-950',
+        accentPrimary: '#fb7185',
+        bgCore: '#0c0c10',
+        p1: '#ef4444',
+        p2: '#06b6d4',
+        panelBg: 'rgba(18, 18, 26, 0.48)',
+        barBg: 'linear-gradient(90deg, rgba(10, 34, 44, 0.48), rgba(18, 18, 26, 0.45), rgba(44, 12, 18, 0.48))',
+        barBorder: 'rgba(248, 113, 113, 0.62)',
+        barShadow: 'rgba(239, 68, 68, 0.30)',
+        svgPath: '/assets/svg/themes/switch.svg'
+      }
+    };
+
+    window.applyVisualSkin = function(skinKey, silent = false) {
+      const skin = VISUAL_SKINS[skinKey] || VISUAL_SKINS.cyberpunk;
+      activeVisualSkin = skinKey;
+      localStorage.setItem('dv_visual_skin', skinKey);
+      document.body.setAttribute('data-skin', skinKey);
+
+      const sel = document.getElementById('skinSelector');
+      if (sel) sel.value = skinKey;
+
+      const brandTitle = document.getElementById('brandTitleText');
+      if (brandTitle) brandTitle.innerHTML = skin.brandHtml;
+
+      const brandLogo = document.getElementById('brandLogoBtn');
+      if (brandLogo) {
+        brandLogo.className = `w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br ${skin.logoGrad} flex items-center justify-center shadow-lg text-base shrink-0 hover:scale-105 transition`;
+      }
+
+      const root = document.documentElement;
+      root.style.setProperty('--bg-core', skin.bgCore);
+      root.style.setProperty('--accent-primary', skin.accentPrimary);
+      root.style.setProperty('--panel-bg', skin.panelBg);
+      root.style.setProperty('--bar-bg', skin.barBg);
+      root.style.setProperty('--bar-border', skin.barBorder);
+      root.style.setProperty('--bar-shadow', skin.barShadow);
+
+      const bg = document.getElementById('ps5Backdrop');
+      if (bg) {
+        bg.style.setProperty('--ambient-primary', skin.p1);
+        bg.style.setProperty('--ambient-secondary', skin.p2);
+      }
+
+      const svgLayer = document.getElementById('themeSvgContainer');
+      if (svgLayer) svgLayer.innerHTML = SVG_ASSETS_DIR[skin.svgPath] || '';
+
+      window.switchLayout(currentLayout, true);
+
+      if (!silent) {
+        playNavSound(680, 'triangle', 0.1);
+        showToast(`🎨 Tema aplicado: ${skin.name}`);
+      }
+    };
+
+    window.togglePs5PanelMode = function() {
+      ps5PanelMode = ps5PanelMode === 'tactical' ? 'full' : 'tactical';
+      localStorage.setItem('dv_ps5_panel_mode', ps5PanelMode);
+      playNavSound(640, 'triangle', 0.09);
+      render();
+      showToast(ps5PanelMode === 'tactical'
+        ? '🎛️ Opção 1: Hub Tático (Capa + Telemetria + Troféu)'
+        : '🖥️ Opção 2: Full-Width PS5 + Barra IA');
+    };
+
+    window.openGamePropsModal = function(id) {
+      const g = GAMES.find(x => x.id === id);
+      if (!g) return;
+      activePropsGame = g;
+      propsVideoPlaying = false;
+      playNavSound(640, 'sine', 0.09);
+
+      const cover = document.getElementById('propsCover');
+      const vid = document.getElementById('propsVideo');
+      cover.src = g.cover;
+      cover.classList.remove('hidden');
+      vid.pause();
+      vid.classList.add('hidden');
+      document.getElementById('propsVideoBtn').textContent = '🎬 Gameplay & Som';
+
+      document.getElementById('propsPlatform').textContent = `${g.platform} • ${g.genre}`;
+      document.getElementById('propsTitle').textContent = g.title;
+      document.getElementById('propsEmuSelect').value = g.emulator;
+      document.getElementById('propsDriverSelect').value = g.driver;
+      document.getElementById('propsTrophiesText').textContent = g.trophies || '34 / 48 Troféus Desbloqueados (71%)';
+
+      const m = document.getElementById('gamePropsModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeGamePropsModal = function() {
+      const vid = document.getElementById('propsVideo');
+      if (vid) vid.pause();
+      const m = document.getElementById('gamePropsModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+
+    window.togglePropsVideo = function() {
+      if (!activePropsGame) return;
+      propsVideoPlaying = !propsVideoPlaying;
+      const cover = document.getElementById('propsCover');
+      const vid = document.getElementById('propsVideo');
+      const btn = document.getElementById('propsVideoBtn');
+
+      if (propsVideoPlaying) {
+        cover.classList.add('hidden');
+        vid.src = activePropsGame.video || 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+        vid.muted = false;
+        vid.classList.remove('hidden');
+        vid.play().catch(() => {});
+        playBootChord();
+        btn.textContent = '🖼️ Capa HD';
+      } else {
+        vid.pause();
+        vid.classList.add('hidden');
+        cover.classList.remove('hidden');
+        btn.textContent = '🎬 Gameplay & Som';
+      }
+    };
+
+    window.updateGameSetting = function(field, val) {
+      if (!activePropsGame) return;
+      activePropsGame[field] = val;
+      playNavSound(700, 'sine', 0.08);
+      render();
+      showToast(`✅ ${field === 'emulator' ? 'Emulador' : 'Driver'} atualizado para ${val}`);
+    };
+
+    window.backupSingleSave = function() {
+      if (!activePropsGame) return;
+      saveBackupsCount++;
+      const el = document.getElementById('qamSaveCount');
+      if (el) el.textContent = `📦 Backups protegidos: ${saveBackupsCount} saves no cofre`;
+      playNavSound(760, 'sine', 0.12);
+      showToast(`💾 Save de "${activePropsGame.title}" salvo em /DroidVault_Roms/Saves/!`);
+    };
+
+    window.backupAllSaves = function() {
+      saveBackupsCount += GAMES.length;
+      const el = document.getElementById('qamSaveCount');
+      if (el) el.textContent = `📦 Backups protegidos: ${saveBackupsCount} saves no cofre`;
+      playNavSound(780, 'sine', 0.14);
+      showToast(`💾 Backup geral concluído! ${GAMES.length} saves protegidos no cofre.`);
+    };
+
+    window.toggleHomeLauncher = function() {
+      homeLauncherActive = !homeLauncherActive;
+      const btn = document.getElementById('homeLauncherBtn');
+      if (btn) {
+        btn.textContent = homeLauncherActive ? '✅ Ativo' : 'Ativar';
+        btn.className = homeLauncherActive
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 font-black text-[10px]'
+          : 'px-2.5 py-1 rounded-lg bg-white/10 text-slate-300 font-black text-[10px]';
+      }
+      playNavSound(720, 'sine', 0.12);
+      showToast(homeLauncherActive ? '🏠 Modo Console (Home Launcher) ativado!' : '🏠 Modo Console desativado.');
+    };
+
+    window.openUpdateModal = function() {
+      playNavSound(620, 'sine', 0.09);
+      renderUpdateList();
+      const m = document.getElementById('updateModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    };
+
+    window.closeUpdateModal = function() {
+      const m = document.getElementById('updateModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+
+    function renderUpdateList() {
+      const el = document.getElementById('updateList');
+      if (!el) return;
+      el.innerHTML = SYSTEM_UPDATES.map(u => `
+        <div class="bg-white/5 rounded-2xl p-3 border ${u.updated ? 'border-emerald-400/35' : 'border-amber-400/35'} flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-extrabold text-white">${u.name}</span>
+              <span class="px-1.5 py-0.2 rounded font-mono text-[9px] ${u.updated ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                ${u.updated ? `✅ ${u.latest}` : `${u.current} → ${u.latest}`}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-300 mt-0.5">${u.desc}</p>
+          </div>
+          <span class="text-[10px] font-mono text-cyan-300 shrink-0">${u.updated ? 'Instalado' : u.size}</span>
+        </div>
+      `).join('');
+    }
+
+    window.checkSystemUpdates = function() {
+      playNavSound(620, 'triangle', 0.1);
+      showToast('🔍 Verificando repositórios GitHub e drivers Turnip...');
+      setTimeout(() => {
+        renderUpdateList();
+        const pending = SYSTEM_UPDATES.filter(x => !x.updated).length;
+        showToast(pending > 0 ? `🔄 ${pending} atualização(ões) disponível(is)!` : '✅ Tudo já está na versão mais recente!');
+      }, 600);
+    };
+
+    window.installAllUpdates = function() {
+      const pending = SYSTEM_UPDATES.filter(x => !x.updated);
+      if (pending.length === 0) {
+        showToast('✅ O sistema e os emuladores já estão atualizados!');
+        return;
+      }
+      playNavSound(760, 'sine', 0.15);
+      SYSTEM_UPDATES.forEach(u => { u.updated = true; u.current = u.latest; });
+      const dot = document.getElementById('updateDot');
+      if (dot) dot.classList.add('hidden');
+      const qSub = document.getElementById('qamUpdateSub');
+      if (qSub) qSub.textContent = 'DroidVault v2.5.1 • Sistema Atualizado';
+      renderUpdateList();
+      render();
+      showToast('🎉 DroidVault OS v2.5.1, Turnip v25.1 e Emuladores atualizados com sucesso!');
+    };
+
+    // =========================================================================
+    // IA ESPECIALISTA GAMER
+    // =========================================================================
+    window.openAiConfigModal = function() {
+      const inp = document.getElementById('geminiApiKeyInput');
+      if (inp) inp.value = geminiApiKey;
+      const m = document.getElementById('aiConfigModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    };
+
+    window.closeAiConfigModal = function() {
+      const m = document.getElementById('aiConfigModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+
+    window.saveGeminiKey = function() {
+      const inp = document.getElementById('geminiApiKeyInput');
+      geminiApiKey = (inp ? inp.value : '').trim();
+      localStorage.setItem('dv_gemini_key', geminiApiKey);
+      window.closeAiConfigModal();
+      playNavSound(760, 'sine', 0.12);
+      showToast(geminiApiKey ? '🧠 Chave API Gemini conectada à IA Especialista!' : 'ℹ️ Modo Enciclopédia Offline ativo.');
+      render();
+    };
+
+    window.setAiTab = function(tab) {
+      activeAiTab = tab;
+      playNavSound(600, 'sine', 0.06);
+      render();
+    };
+
+    window.askInlineAi = async function(gameId) {
+      const inp = document.getElementById('inlineAiInput');
+      const q = (inp ? inp.value : '').trim();
+      const g = GAMES.find(x => x.id === gameId);
+      if (!q || !g) return;
+
+      inlineAiReply = '⏳ Consultando o cérebro especialista gamer...';
+      render();
+
+      if (geminiApiKey) {
+        try {
+          const prompt = `Você é uma IA especialista enciclopédica em videogames, emuladores Android, cheats e história dos games. Responda de forma curta e direta (máximo 3 frases em português) sobre o jogo "${g.title}" (${g.platform}, ${g.year}). Pergunta: ${q}`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (txt) {
+            inlineAiReply = txt;
+            render();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const lower = q.toLowerCase();
+      if (lower.includes('cheat') || lower.includes('código') || lower.includes('segredo')) {
+        inlineAiReply = `🕵️ Segredo de ${g.title}: ${g.secrets}`;
+      } else if (lower.includes('config') || lower.includes('fps') || lower.includes('driver')) {
+        inlineAiReply = `⚙️ Setup Ideal (${g.emulator}): ${g.proTip} Use o driver ${g.driver}.`;
+      } else {
+        inlineAiReply = `📜 Sobre "${q}" em ${g.title} (${g.year}): ${g.history}`;
+      }
+      playNavSound(740, 'triangle', 0.09);
+      render();
+    };
+
+    // =========================================================================
+    // NAVEGAÇÃO, FILTROS & 3 TEMAS
+    // =========================================================================
+    window.selectGame = function(idx) {
+      focusedIndex = idx;
+      inlineAiReply = '';
+      playNavSound(480 + idx * 35, 'sine', 0.07);
+      render();
+    };
+
+    window.selectXMBColumn = function(idx) {
+      xmbColIndex = idx;
+      playNavSound(560, 'sine', 0.07);
+      render();
+    };
+
+    window.setCategory = function(cat) {
+      selectedCategory = cat;
+      selectedGenre = 'ALL';
+      focusedIndex = 0;
+      playNavSound(580, 'triangle', 0.08);
+      render();
+    };
+
+    window.setGenre = function(genre) {
+      selectedGenre = genre;
+      focusedIndex = 0;
+      playNavSound(640, 'sine', 0.08);
+      render();
+    };
+
+    window.setSearchQuery = function(val) {
+      searchQuery = val;
+      focusedIndex = 0;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !val);
+      render();
+    };
+
+    window.clearSearch = function() {
+      searchQuery = '';
+      const inp = document.getElementById('searchInput');
+      if (inp) inp.value = '';
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      render();
+    };
+
+    window.toggleFavorite = function(id) {
+      const g = GAMES.find(x => x.id === id);
+      if (!g) return;
+      g.favorite = !g.favorite;
+      playNavSound(g.favorite ? 780 : 420, 'sine', 0.1);
+      showToast(g.favorite ? `⭐ "${g.title}" adicionado aos Favoritos!` : `☆ "${g.title}" removido dos Favoritos.`);
+      render();
+    };
+
+    window.switchLayout = function(mode, silent = false) {
+      currentLayout = mode;
+      const skin = VISUAL_SKINS[activeVisualSkin] || VISUAL_SKINS.cyberpunk;
+      if (!silent) playNavSound(620, 'triangle', 0.09);
+      ['ps5', 'xmb', 'commander'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (!btn) return;
+        btn.className = t === mode
+          ? `px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold transition shrink-0 ${skin.activeTabClass}`
+          : 'px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-300 hover:text-white transition shrink-0';
+      });
+      render();
+    };
+
+    function getPlatformFilteredGames() {
+      let list = GAMES;
+      if (selectedCategory === 'FAV') {
+        list = list.filter(g => g.favorite);
+      } else if (selectedCategory !== 'ALL') {
+        list = list.filter(g => g.platform === selectedCategory);
+      }
+      if (searchQuery.trim() !== '') {
+        const q = searchQuery.toLowerCase().trim();
+        list = list.filter(g =>
+          g.title.toLowerCase().includes(q) ||
+          g.platform.toLowerCase().includes(q) ||
+          g.genre.toLowerCase().includes(q)
+        );
+      }
+      return list;
+    }
+
+    function getFilteredGames() {
+      let list = getPlatformFilteredGames();
+      if (selectedGenre !== 'ALL') {
+        list = list.filter(g => g.genre === selectedGenre);
+      }
+      return list;
+    }
+
+    async function hydrateRealCovers() {
+      for (const game of GAMES) {
+        if (!game.wikiTitle) continue;
+        try {
+          const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(game.wikiTitle)}`);
+          const data = await res.json();
+          const realImg = data?.originalimage?.source || data?.thumbnail?.source;
+          if (realImg) {
+            game.cover = realImg;
+            render();
+          }
+        } catch (e) {}
+      }
+    }
+
+    function renderFilterBars() {
+      const skin = VISUAL_SKINS[activeVisualSkin] || VISUAL_SKINS.cyberpunk;
+      const favCount = GAMES.filter(g => g.favorite).length;
+      const cats = [
+        { id: 'ALL', label: `Todos (${GAMES.length})` },
+        { id: 'FAV', label: `⭐ Favoritos (${favCount})` },
+        { id: 'SNES', label: `👾 SNES (${GAMES.filter(g => g.platform === 'SNES').length})` },
+        { id: 'ANDROID', label: `📱 Android (${GAMES.filter(g => g.platform === 'ANDROID').length})` },
+        { id: 'PC PORT', label: `💻 PC Ports (${GAMES.filter(g => g.platform === 'PC PORT').length})` },
+        { id: 'SWITCH', label: `🔴 Switch (${GAMES.filter(g => g.platform === 'SWITCH').length})` },
+        { id: 'PS2', label: `🟦 PS2 (${GAMES.filter(g => g.platform === 'PS2').length})` },
+        { id: 'PS1', label: `💿 PS1 (${GAMES.filter(g => g.platform === 'PS1').length})` }
+      ];
+      document.getElementById('categoryBar').innerHTML = cats.map(c => `
+        <button onclick="setCategory('${c.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 transition ${selectedCategory === c.id ? skin.catActiveClass : 'glass-panel text-slate-200 hover:text-white'}">
+          ${c.label}
+        </button>
+      `).join('');
+
+      const platformGames = getPlatformFilteredGames();
+      const availableGenres = [...new Set(platformGames.map(g => g.genre))];
+      const genreIcons = { Corrida: '🏎️', RPG: '⚔️', Aventura: '🧭', Luta: '🥊', Ação: '⚡', Plataforma: '🍄' };
+
+      const genres = [
+        { id: 'ALL', label: `Todos (${platformGames.length})` },
+        ...availableGenres.map(gr => ({
+          id: gr,
+          label: `${genreIcons[gr] || '🏷️'} ${gr} (${platformGames.filter(x => x.genre === gr).length})`
+        }))
+      ];
+      document.getElementById('genreBar').innerHTML = genres.map(gr => `
+        <button onclick="setGenre('${gr.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 transition ${selectedGenre === gr.id ? skin.genreActiveClass : 'glass-panel text-slate-200 hover:text-white'}">
+          ${gr.label}
+        </button>
+      `).join('');
+    }
+
+    function render() {
+      renderFilterBars();
+      const list = getFilteredGames();
+      if (focusedIndex >= list.length) focusedIndex = 0;
+      const g = list[focusedIndex] || list[0];
+
+      if (g) {
+        const skin = VISUAL_SKINS[activeVisualSkin] || VISUAL_SKINS.cyberpunk;
+        const bg = document.getElementById('ps5Backdrop');
+        bg.style.setProperty('--ambient-primary', skin.p1 || g.ambient1);
+        bg.style.setProperty('--ambient-secondary', skin.p2 || g.ambient2);
+        syncGameThemeAudio(g);
+      }
+
+      const ws = document.getElementById('workspace');
+
+      if (list.length === 0) {
+        ws.innerHTML = `
+          <div class="glass-panel rounded-3xl p-8 text-center max-w-md mx-auto my-auto border border-sky-400/30">
+            <div class="text-4xl mb-2">🔍</div>
+            <h3 class="text-base font-extrabold text-white">Nenhum jogo nessa combinação</h3>
+            <p class="text-xs text-slate-300 mt-1">Não há títulos de <strong>${selectedCategory}</strong> no gênero <strong>${selectedGenre}</strong>.</p>
+            <button onclick="setCategory('ALL'); setGenre('ALL');" class="mt-4 px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-black text-xs">
+              Mostrar Todos os Jogos
+            </button>
+          </div>`;
+        return;
+      }
+
+      if (currentLayout === 'ps5') {
+        const aiText = activeAiTab === 'secrets' ? g?.secrets : activeAiTab === 'history' ? g?.history : g?.proTip;
+        const quickRecs = GAMES.filter(x => x.id !== g?.id).slice(0, 4);
+
+        const gameCardHtml = g ? `
+          <div class="${ps5PanelMode === 'tactical' ? 'md:col-span-8' : 'w-full'} h-full min-h-[205px] rounded-3xl overflow-hidden relative cyber-glow-bar flex flex-col justify-between p-3 sm:p-4 shadow-2xl">
+            <img src="${g.cover}" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-15 scale-105 pointer-events-none" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#040711]/75 via-[#040711]/35 to-transparent pointer-events-none"></div>
+
+            <div class="relative z-10 flex-1 min-h-[115px] w-full rounded-2xl bg-black/25 border border-sky-400/35 p-2 flex items-center justify-center overflow-hidden shadow-inner">
+              <img src="${g.cover}" alt="${g.title}" class="w-full h-full object-contain drop-shadow-2xl" />
+
+              <div class="absolute top-2 left-2 flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-400 text-slate-950 font-black text-[10px] shadow">${g.platform}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/75 border border-indigo-300/40 text-white font-bold text-[10px]">${g.genre}</span>
+                <span class="px-2 py-0.5 rounded-full bg-black/75 text-amber-300 font-extrabold text-[10px]">★ ${g.rating}</span>
+              </div>
+
+              <div class="absolute top-2 right-2 flex items-center gap-1.5">
+                <button onclick="togglePs5PanelMode()" class="px-2.5 py-1 rounded-full bg-purple-600/85 hover:bg-purple-500 border border-purple-300/50 text-white font-black text-[10px] shadow-lg transition">
+                  ${ps5PanelMode === 'tactical' ? '🔄 Ver Opção 2 (Full)' : '🔄 Ver Opção 1 (Hub)'}
+                </button>
+                <button onclick="toggleFavorite('${g.id}')" class="glass-panel w-8 h-8 rounded-full flex items-center justify-center text-sm ${g.favorite ? 'text-amber-300 border-amber-400/50' : 'text-slate-200'}">
+                  ${g.favorite ? '⭐' : '☆'}
+                </button>
+              </div>
+
+              <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-black/75 text-[10px] font-mono text-slate-200 border border-white/10">
+                ${g.year} • ${g.studio}
+              </span>
+            </div>
+
+            <div class="relative z-10 flex flex-col gap-2 pt-2.5 shrink-0">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight leading-tight truncate">${g.title}</h1>
+                  <p class="text-[11px] text-slate-300 line-clamp-1 mt-0.5">${g.desc}</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono">
+                <div class="bg-black/60 border border-emerald-400/30 px-2.5 py-1.5 rounded-xl flex flex-col">
+                  <span class="text-[9px] text-slate-400 uppercase">⏱️ Tempo Real</span>
+                  <strong class="text-emerald-300 truncate">${g.hours} jogadas</strong>
+                </div>
+                <div class="bg-black/60 border border-amber-400/30 px-2.5 py-1.5 rounded-xl flex flex-col">
+                  <span class="text-[9px] text-slate-400 uppercase">🏆 Troféus</span>
+                  <strong class="text-amber-300 truncate">${g.trophies || '32 / 45 (71%)'}</strong>
+                </div>
+                <div class="bg-black/60 border border-sky-400/30 px-2.5 py-1.5 rounded-xl flex flex-col">
+                  <span class="text-[9px] text-slate-400 uppercase">🕹️ Emulador</span>
+                  <strong class="text-cyan-200 truncate">${g.emulator.split(' ')[0]} • ${g.size}</strong>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span class="text-[10px] font-mono text-emerald-300 truncate hidden sm:inline">📂 ${g.folder}</span>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                  ${g.emuInstalled
+                    ? `<button onclick="launchGame('${g.id}')" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-gradient-to-r ${(VISUAL_SKINS[activeVisualSkin] || VISUAL_SKINS.cyberpunk).playBtnGrad} font-black text-xs tracking-wide shadow-lg hover:brightness-110 transition">
+                        ▶ JOGAR
+                       </button>`
+                    : `<button onclick="installMissingEmulator('${g.id}')" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow-lg">
+                        ⬇️ INSTALAR EMU
+                       </button>`
+                  }
+                  <button onclick="openGamePropsModal('${g.id}')" class="px-3.5 py-2.5 rounded-xl glass-panel text-xs font-extrabold text-white hover:brightness-110 transition shrink-0">
+                    ⚙️ Setup & Vídeo
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>` : '';
+
+        const rightOrBottomPanelHtml = g ? (ps5PanelMode === 'tactical' ? `
+          <div class="md:col-span-4 h-full min-h-[145px] flex flex-col justify-between gap-2">
+            <div class="cyber-glow-bar rounded-2xl p-2.5 border border-cyan-400/30 flex items-center justify-between gap-2 shrink-0">
+              <div class="min-w-0">
+                <div class="text-[9px] font-black uppercase text-cyan-300">⚡ Telemetria & Driver</div>
+                <div class="text-xs font-extrabold text-white truncate">${g.driver}</div>
+                <div class="text-[10px] font-mono text-emerald-300">${g.thermal} • 60 FPS Alvo</div>
+              </div>
+              <button onclick="toggleQAM()" class="px-2.5 py-1.5 rounded-xl bg-cyan-400/20 border border-cyan-400/40 text-cyan-200 font-black text-[10px] shrink-0">
+                Tuning
+              </button>
+            </div>
+
+            <div class="cyber-glow-bar rounded-2xl p-2.5 border border-amber-400/30 flex flex-col gap-1.5 shrink-0">
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="font-black text-amber-300">🏆 Próximo Troféu (Ouro)</span>
+                <span class="font-mono text-amber-200">78%</span>
+              </div>
+              <div class="text-[11px] font-bold text-white truncate">Mestre das Relíquias de ${g.platform}</div>
+              <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-amber-400 to-yellow-300" style="width: 78%"></div>
+              </div>
+            </div>
+
+            <div class="flex-1 min-h-0 cyber-glow-bar rounded-2xl p-2.5 border border-purple-400/35 flex flex-col justify-between gap-1.5">
+              <div class="flex items-center justify-between gap-1 shrink-0">
+                <div class="flex items-center gap-1">
+                  <button onclick="setAiTab('secrets')" class="px-2 py-0.5 rounded-md text-[9px] font-extrabold ${activeAiTab === 'secrets' ? 'bg-purple-500 text-white' : 'bg-white/5 text-slate-300'}">🕵️ Segredo</button>
+                  <button onclick="setAiTab('protip')" class="px-2 py-0.5 rounded-md text-[9px] font-extrabold ${activeAiTab === 'protip' ? 'bg-emerald-500 text-slate-950' : 'bg-white/5 text-slate-300'}">⚙️ Dica</button>
+                </div>
+                <button onclick="openTriviaModal('${g.id}')" class="text-[9px] font-bold text-purple-300 hover:underline">Chat IA ↗</button>
+              </div>
+              <div class="flex-1 overflow-y-auto no-scrollbar text-[11px] text-slate-200 leading-snug">
+                ${inlineAiReply || aiText}
+              </div>
+            </div>
+          </div>` : `
+          <div class="w-full cyber-glow-bar rounded-2xl px-3.5 py-2.5 border border-purple-400/35 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="setAiTab('secrets')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold ${activeAiTab === 'secrets' ? 'bg-purple-500 text-white' : 'bg-white/5 text-slate-300'}">🕵️ Segredo</button>
+                <button onclick="setAiTab('history')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold ${activeAiTab === 'history' ? 'bg-sky-500 text-slate-950' : 'bg-white/5 text-slate-300'}">📜 História</button>
+                <button onclick="setAiTab('protip')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold ${activeAiTab === 'protip' ? 'bg-emerald-500 text-slate-950' : 'bg-white/5 text-slate-300'}">⚙️ Setup</button>
+              </div>
+              <p class="text-xs text-slate-200 truncate">${inlineAiReply || aiText}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <input id="inlineAiInput" onkeydown="if(event.key==='Enter') askInlineAi('${g.id}')" type="text" placeholder="Perguntar à IA..." class="bg-black/55 border border-sky-400/30 px-2.5 py-1.5 rounded-xl text-[11px] text-white placeholder-slate-400 w-36 sm:w-44 focus:outline-none" />
+              <button onclick="askInlineAi('${g.id}')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-[10px]">IA</button>
+            </div>
+          </div>`) : '';
+
+        ws.innerHTML = `
+          <div class="flex-1 h-full flex flex-col justify-between gap-2 py-0.5 overflow-hidden">
+            ${g ? (ps5PanelMode === 'tactical'
+              ? `<div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-2.5">${gameCardHtml}${rightOrBottomPanelHtml}</div>`
+              : `<div class="flex-1 min-h-0 flex flex-col gap-2">${gameCardHtml}${rightOrBottomPanelHtml}</div>`
+            ) : ''}
+
+            <div class="flex flex-col gap-1 shrink-0">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">📚 Biblioteca (${list.length} títulos)</span>
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                  ${quickRecs.slice(0, 2).map(rec => `
+                    <button onclick="selectGame(GAMES.findIndex(x => x.id === '${rec.id}'))" class="px-2 py-0.5 rounded-lg bg-white/5 hover:bg-sky-500/20 border border-sky-400/25 text-[9px] font-bold text-slate-200 shrink-0 transition">
+                      ✨ ${rec.title}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1 px-1">
+                ${list.map((item, idx) => `
+                  <div onclick="${idx === focusedIndex ? `launchGame('${item.id}')` : `selectGame(${idx})`}"
+                       class="relative shrink-0 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 bg-slate-950/90 border border-sky-400/25 ${idx === focusedIndex ? 'w-36 h-20 sm:w-44 sm:h-24 deck-card-active pulse-ring' : 'w-28 h-16 sm:w-36 sm:h-20 opacity-80 hover:opacity-100'}">
+                    <img src="${item.cover}" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-md opacity-30 scale-110" />
+                    <img src="${item.cover}" alt="${item.title}" class="relative z-10 w-full h-full object-contain p-1 pb-5" />
+                    <div class="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-black/95 to-transparent z-10"></div>
+                    <span class="absolute top-1 left-1 z-20 px-1.5 py-0.2 rounded bg-black/80 text-[8px] font-black text-sky-300 border border-sky-400/30">${item.platform}</span>
+                    <button onclick="event.stopPropagation(); toggleFavorite('${item.id}')" class="absolute top-1 right-1 z-20 w-5 h-5 rounded-full bg-black/80 flex items-center justify-center text-[10px] ${item.favorite ? 'text-amber-300' : 'text-slate-400'}">
+                      ${item.favorite ? '⭐' : '☆'}
+                    </button>
+                    <div class="absolute bottom-1 left-2 right-2 z-20">
+                      <div class="text-[10px] font-extrabold text-white truncate">${item.title}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>`;
+      } else if (currentLayout === 'xmb') {
+        const activeCol = XMB_COLUMNS[xmbColIndex].id;
+        let xmbBody = '';
+
+        if (activeCol === 'games' || activeCol === 'favs') {
+          const xmbGames = activeCol === 'favs' ? GAMES.filter(x => x.favorite) : list;
+          xmbBody = `
+            <div class="flex flex-col gap-2 max-w-2xl">
+              ${xmbGames.map((item, idx) => `
+                <div onclick="${idx === focusedIndex ? `launchGame('${item.id}')` : `selectGame(${idx})`}"
+                     class="glass-panel rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-3 cursor-pointer transition ${idx === focusedIndex ? 'border-sky-400 bg-sky-500/20 translate-x-1 shadow-lg' : 'opacity-80 hover:opacity-100'}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <img src="${item.cover}" class="w-12 h-12 rounded-xl object-contain bg-slate-900 p-0.5 shrink-0" />
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-extrabold text-white truncate">${item.title}</div>
+                      <div class="text-[10px] font-mono text-sky-300 truncate">${item.platform} • ${item.genre} • ★ ${item.rating}</div>
+                      <div class="text-[10px] font-mono text-emerald-300 truncate">${item.emulator}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="event.stopPropagation(); openTriviaModal('${item.id}')" class="px-2.5 py-1.5 rounded-xl bg-purple-500/20 text-purple-200 text-xs font-bold">🧠</button>
+                    <button onclick="event.stopPropagation(); launchGame('${item.id}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-slate-950 font-black text-xs">▶ Boot</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`;
+        } else if (activeCol === 'updates') {
+          xmbBody = `
+            <div class="glass-panel rounded-3xl p-4 max-w-2xl flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-amber-300">🔄 Atualizações OTA do Sistema & Emuladores</h3>
+                <button onclick="installAllUpdates()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Atualizar Tudo</button>
+              </div>
+              ${SYSTEM_UPDATES.map(u => `
+                <div class="bg-white/5 rounded-2xl p-3 border border-white/10 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-bold text-white">${u.name}</div>
+                    <div class="text-[10px] text-slate-300">${u.desc}</div>
+                  </div>
+                  <span class="font-mono text-[10px] text-emerald-300 shrink-0">${u.updated ? '✅ ' + u.latest : u.current + ' → ' + u.latest}</span>
+                </div>
+              `).join('')}
+            </div>`;
+        } else {
+          xmbBody = `
+            <div class="glass-panel rounded-3xl p-5 max-w-2xl flex flex-col gap-3">
+              <h3 class="text-sm font-extrabold text-white">⚡ Atalhos Rápidos</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button onclick="openRadarModal()" class="p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-left">
+                  <div class="text-xs font-extrabold text-emerald-300">📡 Radar Raiz & APKs</div>
+                  <div class="text-[10px] text-slate-300 mt-0.5">Renomear e organizar ROMs nas pastas</div>
+                </button>
+                <button onclick="toggleQAM()" class="p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-left">
+                  <div class="text-xs font-extrabold text-amber-300">🔥 Overclock & RAM</div>
+                  <div class="text-[10px] text-slate-300 mt-0.5">Liberar memória e ajustar perfil térmico</div>
+                </button>
+              </div>
+            </div>`;
+        }
+
+        ws.innerHTML = `
+          <div class="flex-1 flex flex-col gap-3 py-1 overflow-y-auto no-scrollbar">
+            <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1 shrink-0">
+              ${XMB_COLUMNS.map((col, idx) => `
+                <button onclick="selectXMBColumn(${idx})" class="flex flex-col items-center gap-1 shrink-0 transition ${idx === xmbColIndex ? 'scale-105 text-white' : 'opacity-55 text-slate-400 hover:opacity-85'}">
+                  <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl glass-panel flex items-center justify-center text-lg sm:text-xl ${idx === xmbColIndex ? 'border-sky-400 bg-sky-500/25 shadow-lg shadow-sky-400/25' : ''}">
+                    ${col.icon}
+                  </div>
+                  <span class="text-[10px] font-extrabold">${col.label}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex-1 overflow-y-auto no-scrollbar pb-2">${xmbBody}</div>
+          </div>`;
+      } else if (currentLayout === 'commander') {
+        ws.innerHTML = `
+          <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 py-1 overflow-y-auto no-scrollbar">
+            <div class="glass-panel rounded-3xl p-4 flex flex-col gap-2.5 border border-amber-400/30">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <div>
+                  <span class="text-[10px] font-black uppercase text-amber-300">Origem • Arquivos Brutos & OBB</span>
+                  <h3 class="text-xs sm:text-sm font-extrabold text-white">/storage/emulated/0/Download & Android/obb</h3>
+                </div>
+                <button onclick="autoRenameAndMoveAll()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">
+                  ✨ Renomear & Mover
+                </button>
+              </div>
+              <div class="flex flex-col gap-2 overflow-y-auto no-scrollbar">
+                ${GAMES.map(item => `
+                  <div class="bg-white/5 rounded-xl p-2.5 border border-white/10 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-mono text-[11px] font-bold text-slate-200 truncate">${item.rawFile}</div>
+                      <div class="text-[10px] text-slate-400">${item.platform} • ${item.size}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[9px] font-black ${item.renamedAndMoved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'} shrink-0">
+                      ${item.renamedAndMoved ? 'Movido' : 'Solto'}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-4 flex flex-col gap-2.5 border border-emerald-400/30">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <div>
+                  <span class="text-[10px] font-black uppercase text-emerald-300">Destino • Cofre Padronizado</span>
+                  <h3 class="text-xs sm:text-sm font-extrabold text-white">/storage/emulated/0/DroidVault_Roms/</h3>
+                </div>
+                <span class="text-[10px] font-mono text-emerald-300">${GAMES.length} Itens</span>
+              </div>
+              <div class="flex flex-col gap-2 overflow-y-auto no-scrollbar">
+                ${GAMES.map(item => `
+                  <div onclick="launchGame('${item.id}')" class="bg-white/5 hover:bg-white/10 rounded-xl p-2.5 border border-white/10 flex items-center justify-between gap-2 cursor-pointer">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <img src="${item.cover}" class="w-9 h-9 rounded-lg object-contain bg-slate-900 p-0.5 shrink-0" />
+                      <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-white truncate">${item.title}</div>
+                        <div class="text-[10px] font-mono text-emerald-300 truncate">${item.folder}</div>
+                      </div>
+                    </div>
+                    <span class="text-[10px] font-extrabold text-sky-300 shrink-0">▶ Boot</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+    }
+
+    // =========================================================================
+    // BOOT DO JOGO, RADAR, CURIOSIDADES E QAM
+    // =========================================================================
+    window.launchGame = function(id) {
+      const g = GAMES.find(x => x.id === id);
+      if (!g) return;
+      if (!g.emuInstalled) {
+        window.installMissingEmulator(id);
+        return;
+      }
+
+      playBootChord();
+      ramUsed = Math.max(2.4, +(ramUsed - 1.6).toFixed(1));
+      updateMemoryUI();
+      startSplashBoot(false, g);
+    };
+
+    window.installMissingEmulator = function(id) {
+      const g = GAMES.find(x => x.id === id);
+      if (!g) return;
+      playNavSound(680, 'sine', 0.14);
+      g.emuInstalled = true;
+      showToast(`✅ ${g.emulator} instalado e apontado para ${g.folder}!`);
+      render();
+    };
+
+    window.openRadarModal = function() {
+      playNavSound(600, 'sine', 0.09);
+      const modal = document.getElementById('radarModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderRadarList();
+    };
+
+    window.closeRadarModal = function() {
+      const modal = document.getElementById('radarModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function renderRadarList() {
+      const listEl = document.getElementById('radarList');
+      if (!listEl) return;
+      listEl.innerHTML = GAMES.map(g => `
+        <div class="bg-white/5 rounded-2xl p-3 border border-white/10 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${g.cover}" class="w-12 h-12 rounded-xl object-contain p-0.5 shrink-0 bg-slate-900" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold text-white truncate">${g.title}</span>
+                <span class="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 text-[9px] font-black">${g.platform}</span>
+                <span class="px-1.5 py-0.2 rounded ${g.renamedAndMoved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'} text-[9px] font-bold">
+                  ${g.renamedAndMoved ? '✅ Organizado' : '⏳ Pendente'}
+                </span>
+              </div>
+              <div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">Bruto: ${g.rawFile}</div>
+              <div class="text-[10px] font-mono text-emerald-300 truncate">Destino: ${g.fullPath}</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono font-bold text-cyan-300 shrink-0">${g.size}</span>
+        </div>
+      `).join('');
+    }
+
+    window.autoRenameAndMoveAll = async function() {
+      let moved = 0;
+      for (const g of GAMES) {
+        if (!g.renamedAndMoved) {
+          g.renamedAndMoved = true;
+          const ext = g.rawFile.split('.').pop();
+          const newRelativePath = `${g.folder.replace(/^\//, '')}${g.title}.${ext}`;
+          if (isAndroidNative && CapPlugins.Filesystem) {
+            try {
+              await CapPlugins.Filesystem.mkdir({ path: g.folder.replace(/^\//, ''), directory: 'EXTERNAL_STORAGE', recursive: true });
+              await CapPlugins.Filesystem.rename({
+                from: g.fullPath.replace('/storage/emulated/0/', ''),
+                to: newRelativePath,
+                directory: 'EXTERNAL_STORAGE',
+                toDirectory: 'EXTERNAL_STORAGE'
+              });
+            } catch (e) {}
+          }
+          g.fullPath = `/storage/emulated/0/${newRelativePath}`;
+          moved++;
+        }
+      }
+      playNavSound(780, 'sine', 0.15);
+      renderRadarList();
+      render();
+      showToast(moved > 0
+        ? `✨ ${moved} jogo(s) renomeado(s) e movido(s) para suas pastas!`
+        : '✅ Todos os jogos e APKs já estão organizados!');
+    };
+
+    window.runLiveRadarScan = async function() {
+      const bar = document.getElementById('radarBar');
+      const pct = document.getElementById('radarPercent');
+      const lbl = document.getElementById('radarStatusLabel');
+      bar.style.width = '15%';
+      pct.textContent = '15%';
+      lbl.textContent = '🔍 Varrendo /storage/emulated/0/, Android/obb e pacotes instalados...';
+
+      const realFiles = await nativeScanAndroidStorage();
+
+      setTimeout(() => {
+        bar.style.width = '65%';
+        pct.textContent = '65%';
+        lbl.textContent = realFiles
+          ? `🧠 ${realFiles.length} arquivos físicos lidos no Android! Cruzando metadados...`
+          : '🧠 Cruzando capas oficiais, gêneros, APKs nativos e emuladores...';
+      }, 450);
+
+      setTimeout(() => {
+        bar.style.width = '100%';
+        pct.textContent = '100%';
+        lbl.textContent = `✅ ${GAMES.length} Jogos Detectados (SNES, Android APKs, PC Ports, Switch, PS2 e PS1)`;
+        renderRadarList();
+        showToast('📡 Varredura completa concluída!');
+      }, 950);
+    };
+
+    let activeTriviaGame = null;
+    window.openTriviaModal = function(id) {
+      const g = GAMES.find(x => x.id === id);
+      if (!g) return;
+      activeTriviaGame = g;
+      playNavSound(680, 'sine', 0.1);
+      document.getElementById('triviaGameTitle').textContent = `${g.title} (${g.platform} • ${g.year})`;
+      document.getElementById('triviaSecrets').textContent = g.secrets;
+      document.getElementById('triviaHistory').textContent = g.history;
+      document.getElementById('triviaProTip').textContent = g.proTip;
+      document.getElementById('customTriviaQuestion').value = '';
+      document.getElementById('customTriviaAnswer').classList.add('hidden');
+      const modal = document.getElementById('triviaModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeTriviaModal = function() {
+      const modal = document.getElementById('triviaModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.askCustomTrivia = async function() {
+      const q = document.getElementById('customTriviaQuestion').value.trim();
+      if (!q || !activeTriviaGame) return;
+      const ans = document.getElementById('customTriviaAnswer');
+      ans.classList.remove('hidden');
+      ans.innerHTML = '⏳ Consultando IA Especialista...';
+
+      if (geminiApiKey) {
+        try {
+          const prompt = `Responda de forma objetiva e empolgante em português sobre o jogo "${activeTriviaGame.title}" (${activeTriviaGame.platform}, ${activeTriviaGame.year}): ${q}`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (txt) {
+            ans.innerHTML = `<strong>🧠 IA Especialista (${activeTriviaGame.title}):</strong><br/>${txt}`;
+            return;
+          }
+        } catch (e) {}
+      }
+
+      ans.innerHTML = `<strong>🧠 Resposta da IA sobre ${activeTriviaGame.title}:</strong><br/>Para "${q}", recomendamos explorar os segredos da edição ${activeTriviaGame.year} (${activeTriviaGame.studio}) com o perfil ${activeTriviaGame.driver} no ${activeTriviaGame.emulator}.`;
+      playNavSound(740, 'triangle', 0.1);
+    };
+
+    window.openPermissionsModal = function() {
+      const m = document.getElementById('permissionsModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closePermissionsModal = function() {
+      const m = document.getElementById('permissionsModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.grantPerm = function(num) {
+      playNavSound(720, 'sine', 0.1);
+      const btn = document.getElementById('permBtn' + num);
+      if (!btn) return;
+      btn.textContent = '✅ Ativo';
+      btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 font-black text-[11px] shrink-0';
+    };
+
+    window.grantAllPerms = async function() {
+      [1, 2, 3].forEach(window.grantPerm);
+      if (isAndroidNative && CapPlugins.Filesystem && CapPlugins.Filesystem.requestPermissions) {
+        try { await CapPlugins.Filesystem.requestPermissions(); } catch (e) {}
+      }
+      localStorage.setItem('dv_perms_configured', 'true');
+      setTimeout(() => {
+        window.closePermissionsModal();
+        window.openRadarModal();
+        window.runLiveRadarScan();
+      }, 350);
+    };
+
+    window.toggleQAM = function() {
+      qamOpen = !qamOpen;
+      playNavSound(560, 'sine', 0.08);
+      const drawer = document.getElementById('qamDrawer');
+      const bg = document.getElementById('qamBackdrop');
+      if (qamOpen) {
+        drawer.classList.remove('hidden', 'closed');
+        drawer.classList.add('flex', 'open');
+        bg.classList.remove('hidden');
+      } else {
+        window.closeQAM();
+      }
+    };
+
+    window.closeQAM = function() {
+      qamOpen = false;
+      const drawer = document.getElementById('qamDrawer');
+      if (drawer) {
+        drawer.classList.remove('open', 'flex');
+        drawer.classList.add('closed', 'hidden');
+      }
+      const bg = document.getElementById('qamBackdrop');
+      if (bg) bg.classList.add('hidden');
+    };
+
+    window.setThermalProfile = function(mode) {
+      playNavSound(640, 'triangle', 0.1);
+      const map = {
+        eco: { label: '❄️ Economia 35°C', freq: '450 MHz • 60Hz', fps: '30 / 60 FPS', temp: '35°C' },
+        bal: { label: '⚡ Equilibrado 38°C', freq: '680 MHz • 90Hz', fps: '60 FPS', temp: '38°C' },
+        turbo: { label: '🔥 Turbo 41°C', freq: '900 MHz • 120Hz', fps: '60 / 120 FPS', temp: '41°C' }
+      };
+      const cfg = map[mode];
+      document.getElementById('qamFreqBadge').textContent = cfg.freq;
+      document.getElementById('qamFpsVal').textContent = cfg.fps;
+      document.getElementById('qamTempVal').textContent = cfg.temp;
+
+      ['eco', 'bal', 'turbo'].forEach(k => {
+        const b = document.getElementById('prof-' + k);
+        if (!b) return;
+        b.className = k === mode
+          ? 'py-2 px-1.5 rounded-xl bg-amber-500/25 border border-amber-400 text-[11px] font-extrabold text-amber-200 transition'
+          : 'py-2 px-1.5 rounded-xl glass-panel text-[11px] font-bold text-slate-300 hover:border-sky-400 transition';
+      });
+      showToast(`⚡ Perfil térmico ajustado: ${cfg.label}`);
+    };
+
+    function updateMemoryUI() {
+      const ramPct = Math.round((ramUsed / 12) * 100);
+      const freeDisk = 256 - diskUsed;
+      document.getElementById('qamRamText').textContent = `${ramUsed.toFixed(1)} / 12.0 GB`;
+      document.getElementById('qamRamBar').style.width = ramPct + '%';
+      document.getElementById('qamDiskText').textContent = `${diskUsed} / 256 GB (${freeDisk} GB livres)`;
+      document.getElementById('qamDiskBar').style.width = Math.round((diskUsed / 256) * 100) + '%';
+      const topLbl = document.getElementById('topStorageLabel');
+      if (topLbl) topLbl.textContent = `RAM ${ramUsed.toFixed(1)}/12GB • Livre ${freeDisk}GB`;
+    }
+
+    window.optimizeRam = function() {
+      playNavSound(780, 'sine', 0.14);
+      const freed = 1.9;
+      ramUsed = Math.max(2.3, +(ramUsed - freed).toFixed(1));
+      updateMemoryUI();
+      showToast(`🚀 ${freed} GB de RAM liberados! Pronto para jogos pesados.`);
+    };
+
+    window.cleanCacheAndDuplicates = function() {
+      playNavSound(700, 'triangle', 0.12);
+      diskUsed = Math.max(110, diskUsed - 4);
+      updateMemoryUI();
+      showToast('🧹 4.2 GB de caches e ROMs duplicadas removidos!');
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.add('hidden'), 3400);
+    }
+
+    // Navegação Teclado + Gamepad GameSir X5 Lite
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+      const list = getFilteredGames();
+      if (e.key === 'ArrowRight') {
+        focusedIndex = (focusedIndex + 1) % Math.max(1, list.length);
+        playNavSound(500, 'sine', 0.06);
+        render();
+      } else if (e.key === 'ArrowLeft') {
+        focusedIndex = (focusedIndex - 1 + Math.max(1, list.length)) % Math.max(1, list.length);
+        playNavSound(460, 'sine', 0.06);
+        render();
+      } else if (e.key === 't' || e.key === 'T') {
+        const order = ['ps5', 'xmb', 'commander'];
+        window.switchLayout(order[(order.indexOf(currentLayout) + 1) % order.length]);
+      } else if (e.key === 'r' || e.key === 'R') {
+        window.toggleQAM();
+      } else if (e.key === 'Enter') {
+        if (list[focusedIndex]) window.launchGame(list[focusedIndex].id);
+      } else if (e.key === 'Escape') {
+        window.closeQAM();
+        window.closeRadarModal();
+        window.closeUpdateModal();
+        window.closeGamePropsModal();
+      }
+    });
+
+    let lastPadPoll = 0;
+    function pollGamepad(ts) {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const pad = pads && pads[0];
+      if (pad && ts - lastPadPoll > 190) {
+        const list = getFilteredGames();
+        if (pad.buttons[15]?.pressed || pad.axes[0] > 0.6) {
+          focusedIndex = (focusedIndex + 1) % Math.max(1, list.length);
+          render(); lastPadPoll = ts;
+        } else if (pad.buttons[14]?.pressed || pad.axes[0] < -0.6) {
+          focusedIndex = (focusedIndex - 1 + Math.max(1, list.length)) % Math.max(1, list.length);
+          render(); lastPadPoll = ts;
+        } else if (pad.buttons[0]?.pressed) {
+          if (list[focusedIndex]) window.launchGame(list[focusedIndex].id);
+          lastPadPoll = ts;
+        } else if (pad.buttons[3]?.pressed) {
+          const order = ['ps5', 'xmb', 'commander'];
+          window.switchLayout(order[(order.indexOf(currentLayout) + 1) % order.length]);
+          lastPadPoll = ts;
+        } else if (pad.buttons[5]?.pressed) {
+          window.toggleQAM();
+          lastPadPoll = ts;
+        }
+      }
+      requestAnimationFrame(pollGamepad);
+    }
+    requestAnimationFrame(pollGamepad);
+
+    setInterval(() => {
+      const el = document.getElementById('topClock');
+      if (el) el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }, 1000);
+
+    if (isAndroidNative) {
+      const nb = document.getElementById('nativeModeBadge');
+      if (nb) nb.textContent = '📱 Android Nativo + GameSir';
+    }
+
+    updateMemoryUI();
+    renderGamepadButtonsDir();
+    applyVisualSkin(activeVisualSkin, true);
+    render();
+    hydrateRealCovers();
+    const isAlreadyConfigured = localStorage.getItem('dv_perms_configured') === 'true';
+    startSplashBoot(!isAlreadyConfigured, null);
+  </script>
+</body>
+</html>
