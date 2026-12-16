@@ -35,31 +35,34 @@ jobs:
 
       - name: 5. Configurar AndroidManifest.xml
         run: |
-          node -e '
-            const fs = require("fs");
-            const p = "android/app/src/main/AndroidManifest.xml";
-            if (!fs.existsSync(p)) process.exit(0);
-            let xml = fs.readFileSync(p, "utf8");
-            const perms = `
-              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-              <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
-              <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
-              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-              <uses-permission android:name="android.permission.INTERNET" />
-            `;
-            if (!xml.includes("MANAGE_EXTERNAL_STORAGE")) {
-              xml = xml.replace("<application", perms + "\n    <application");
-            }
-            if (!xml.includes("requestLegacyExternalStorage")) {
-              xml = xml.replace("<application", "<application android:requestLegacyExternalStorage=\"true\"");
-            }
-            const homeCat = `<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.HOME" />\n                <category android:name="android.intent.category.DEFAULT" />`;
-            if (!xml.includes("android.intent.category.HOME")) {
-              xml = xml.replace("<category android:name=\"android.intent.category.LAUNCHER\" />", homeCat);
-            }
-            fs.writeFileSync(p, xml);
-          '
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            node -e '
+              const fs = require("fs");
+              const file = process.argv[1];
+              let xml = fs.readFileSync(file, "utf8");
+              const perms = [
+                "<uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\" />",
+                "<uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\" />",
+                "<uses-permission android:name=\"android.permission.MANAGE_EXTERNAL_STORAGE\" />",
+                "<uses-permission android:name=\"android.permission.QUERY_ALL_PACKAGES\" />",
+                "<uses-permission android:name=\"android.permission.SYSTEM_ALERT_WINDOW\" />",
+                "<uses-permission android:name=\"android.permission.INTERNET\" />"
+              ].join("\n    ");
+              if (!xml.includes("MANAGE_EXTERNAL_STORAGE")) {
+                xml = xml.replace("<application", perms + "\n\n    <application");
+              }
+              if (!xml.includes("requestLegacyExternalStorage")) {
+                xml = xml.replace("<application", "<application android:requestLegacyExternalStorage=\"true\"");
+              }
+              const homeTarget = "<category android:name=\"android.intent.category.LAUNCHER\" />";
+              const homeReplacement = homeTarget + "\n                <category android:name=\"android.intent.category.HOME\" />\n                <category android:name=\"android.intent.category.DEFAULT\" />";
+              if (!xml.includes("android.intent.category.HOME") && xml.includes(homeTarget)) {
+                xml = xml.replace(homeTarget, homeReplacement);
+              }
+              fs.writeFileSync(file, xml, "utf8");
+            ' "$MANIFEST"
+          fi
           npx cap sync android
 
       - name: 6. Compilar APK Android Debug
