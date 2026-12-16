@@ -10,7 +10,7 @@ build-android-apk:
 runs-on: ubuntu-latest
 
 steps:
-  - name: 1. Baixar código do repositório
+  - name: 1. Baixar codigo do repositorio
     uses: actions/checkout@v4
 
   - name: 2. Configurar Node.js 20
@@ -24,18 +24,18 @@ steps:
       distribution: 'temurin'
       java-version: '17'
 
-  - name: 4. Instalar Capacitor & Plugins Nativos Android
+  - name: 4. Instalar Capacitor e Plugins Nativos
     run: |
       npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/app-launcher @capacitor/status-bar
       npx cap init "DroidVault OS" "com.droidvault.gamingos" --web-dir www || true
       npx cap add android || true
 
-  - name: 5. Injetar Permissões Raiz, OBB, Pacotes e Modo Console no AndroidManifest.xml
+  - name: 5. Configurar AndroidManifest.xml
     run: |
-      MANIFEST="android/app/src/main/AndroidManifest.xml"
       node -e '
         const fs = require("fs");
-        let xml = fs.readFileSync("android/app/src/main/AndroidManifest.xml", "utf8");
+        const p = "android/app/src/main/AndroidManifest.xml";
+        let xml = fs.readFileSync(p, "utf8");
         const perms = `
           <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
           <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
@@ -48,17 +48,17 @@ steps:
         xml = xml.replace("<application", "<application android:requestLegacyExternalStorage=\"true\"");
         const homeCat = `<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.HOME" />\n                <category android:name="android.intent.category.DEFAULT" />`;
         xml = xml.replace("<category android:name=\"android.intent.category.LAUNCHER\" />", homeCat);
-        fs.writeFileSync("android/app/src/main/AndroidManifest.xml", xml);
+        fs.writeFileSync(p, xml);
       '
       npx cap sync android
 
-  - name: 6. Compilar APK Android (Debug Assinado Pronto para Instalar)
+  - name: 6. Compilar APK Android Debug
     run: |
       cd android
       chmod +x gradlew
       ./gradlew assembleDebug
 
-  - name: 7. Publicar APK nos Artifacts do GitHub
+  - name: 7. Publicar APK nos Artifacts
     uses: actions/upload-artifact@v4
     with:
       name: DroidVault-OS-APK
