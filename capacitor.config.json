@@ -1,0 +1,17 @@
+{
+     "appId": "com.droidvault.gamingos",
+     "appName": "DroidVault OS",
+     "webDir": "www",
+     "bundledWebRuntime": false,
+     "android": {
+       "allowMixedContent": true,
+       "backgroundColor": "#050814"
+     },
+     "plugins": {
+       "StatusBar": {
+         "style": "DARK",
+         "backgroundColor": "#050814",
+         "overlaysWebView": true
+       }
+     }
+   }
