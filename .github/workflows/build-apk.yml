@@ -2,7 +2,9 @@ name: Build DroidVault OS Android APK
 
 on:
 push:
-branches: [ main, master ]
+branches:
+- main
+- master
 workflow_dispatch:
 
 jobs:
@@ -24,7 +26,7 @@ steps:
       distribution: 'temurin'
       java-version: '17'
 
-  - name: 4. Instalar dependencias e adicionar plataforma Android
+  - name: 4. Instalar dependencias e preparar Android
     run: |
       npm install
       mkdir -p www
@@ -33,7 +35,7 @@ steps:
       fi
       npx cap add android || true
 
-  - name: 5. Injetar permissoes e modo console no AndroidManifest.xml
+  - name: 5. Configurar AndroidManifest.xml
     run: |
       node -e '
         const fs = require("fs");
