@@ -6,67 +6,132 @@
   <title>DroidVault OS</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #050814;
+      --panel: #0c1326;
+      --panel-2: #111b36;
+      --border: #23335c;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       min-height: 100dvh;
-      background: #050814;
-      color: #f8fafc;
+      background: radial-gradient(circle at top, #0f1c3f 0%, var(--bg) 55%);
+      color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 18px;
       overflow-x: hidden;
     }
     .app {
       width: 100%;
-      max-width: 1360px;
+      max-width: 1400px;
       margin: 0 auto;
-      padding: calc(20px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+      padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
     }
-    .header {
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .brand-sub {
+      font-size: clamp(0.88rem, 1.5vw, 1rem);
+      color: var(--muted);
+    }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tab-btn {
+      width: auto;
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: clamp(0.95rem, 1.6vw, 1.08rem);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: #93c5fd;
+      color: #fff;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
       margin-bottom: 18px;
     }
-    .title {
-      margin: 0;
-      font-size: clamp(1.5rem, 3.4vw, 2.25rem);
-      line-height: 1.2;
-      letter-spacing: -0.01em;
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
     }
-    .origin-box {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 14px;
+    .stat-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: clamp(1.4rem, 2.6vw, 2rem);
+      font-weight: 800;
+      color: #60a5fa;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
       margin-bottom: 16px;
       display: grid;
       gap: 12px;
     }
-    .origin-row {
+    .row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
+      gap: 12px;
       align-items: center;
     }
     select, input[type="text"] {
       width: 100%;
-      min-height: 52px;
+      min-height: 54px;
       padding: 12px 14px;
       border-radius: 12px;
-      border: 1px solid #475569;
-      background: #111827;
-      color: #f8fafc;
+      border: 1px solid #3b4f7d;
+      background: var(--panel-2);
+      color: var(--text);
       font-size: clamp(0.95rem, 1.7vw, 1.1rem);
-    }
-    .toolbar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
     }
     button {
       width: 100%;
@@ -74,17 +139,17 @@
       padding: 14px 18px;
       border: 0;
       border-radius: 14px;
-      background: #2563eb;
+      background: var(--accent);
       color: #ffffff;
-      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      font-size: clamp(1rem, 1.8vw, 1.14rem);
       font-weight: 700;
       line-height: 1.25;
       cursor: pointer;
       touch-action: manipulation;
     }
     button.secondary {
-      background: #1e293b;
-      border: 1px solid #475569;
+      background: var(--panel-2);
+      border: 1px solid #3b4f7d;
     }
     button.accent {
       background: #0f766e;
@@ -96,7 +161,6 @@
       font-size: 0.92rem;
       background: #15803d;
       border-radius: 10px;
-      margin-top: 10px;
     }
     button.move-btn:disabled {
       background: #334155;
@@ -104,12 +168,11 @@
       cursor: default;
     }
     .status {
-      width: 100%;
-      background: #0f172a;
-      border: 1px solid #334155;
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 16px;
-      font-size: clamp(0.95rem, 1.7vw, 1.1rem);
+      font-size: clamp(0.95rem, 1.7vw, 1.08rem);
       line-height: 1.4;
       color: #e2e8f0;
       margin-bottom: 16px;
@@ -119,15 +182,15 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .chip {
       width: auto;
       min-height: 46px;
       padding: 10px 18px;
-      font-size: clamp(0.92rem, 1.5vw, 1.05rem);
-      background: #111827;
-      border: 1px solid #4b5563;
+      font-size: clamp(0.92rem, 1.5vw, 1.04rem);
+      background: var(--panel-2);
+      border: 1px solid #3b4f7d;
       border-radius: 999px;
     }
     .chip.active {
@@ -140,14 +203,14 @@
       gap: 14px;
     }
     .card {
-      background: #0f172a;
-      border: 1px solid #1e293b;
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
     .card-top {
@@ -162,15 +225,15 @@
     }
     .name {
       font-weight: 700;
-      font-size: clamp(1.05rem, 1.8vw, 1.22rem);
+      font-size: clamp(1.05rem, 1.8vw, 1.2rem);
       line-height: 1.3;
       overflow-wrap: anywhere;
       margin-bottom: 6px;
     }
     .sub {
-      font-size: clamp(0.88rem, 1.4vw, 1rem);
+      font-size: clamp(0.88rem, 1.4vw, 0.98rem);
       line-height: 1.35;
-      color: #94a3b8;
+      color: var(--muted);
       overflow-wrap: anywhere;
     }
     .suggestion {
@@ -188,7 +251,6 @@
       border-radius: 999px;
       background: #1e3a8a;
       color: #dbeafe;
-      letter-spacing: 0.03em;
     }
     .card-actions {
       display: flex;
@@ -198,78 +260,151 @@
     .empty {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 32px 18px;
+      padding: 28px 18px;
       font-size: clamp(1rem, 1.8vw, 1.15rem);
       line-height: 1.45;
-      color: #94a3b8;
-      background: #0f172a;
-      border: 1px dashed #334155;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px dashed #3b4f7d;
       border-radius: 14px;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="header">
-      <h1 class="title">DroidVault OS</h1>
-    </div>
-
-    <div class="origin-box">
-      <div class="origin-row">
-        <select id="presetFolder" aria-label="Pasta base predefinida">
-          <option value="">Raiz do Armazenamento (/)</option>
-          <option value="Download">Download</option>
-          <option value="Downloads">Downloads</option>
-          <option value="ROMs">ROMs</option>
-          <option value="Roms">Roms</option>
-          <option value="Games">Games</option>
-          <option value="Emulators">Emulators</option>
-          <option value="Documents">Documents</option>
-          <option value="Android/media">Android/media</option>
-        </select>
-        <input id="customFolder" type="text" placeholder="Ou digite a pasta inicial (ex.: Download/Roms)" />
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">DroidVault OS</h1>
+        <div class="brand-sub">Front-End Gamer &amp; Organizador de ROMs • Pasta Padrão: ROMs/TodosJogos</div>
       </div>
-      <div class="origin-row">
-        <button id="btnParentFolder" class="secondary">Subir Pasta (..)</button>
-        <button id="btnMoveAllSuggested" class="accent">Mover Todos p/ Pasta Padrao Unica</button>
+      <nav class="nav-tabs" aria-label="Navegação principal">
+        <button class="tab-btn active" data-tab="hub">Sistema</button>
+        <button class="tab-btn" data-tab="scanner">Scanner e Pasta Padrão</button>
+        <button class="tab-btn" data-tab="tools">Ajustes</button>
+      </nav>
+    </header>
+
+    <div class="status" id="statusBar">Sistema pronto. Use a aba <strong>Sistema</strong> ou vá em <strong>Scanner e Pasta Padrão</strong> para buscar jogos.</div>
+
+    <!-- ABA 1: SISTEMA / BIBLIOTECA -->
+    <section id="view-hub" class="view active">
+      <div class="hero-grid">
+        <div class="stat-card">
+          <div class="stat-label">Jogos Detectados</div>
+          <div class="stat-value" id="statGames">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Itens Escaneados</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pasta Padrão Unificada</div>
+          <div class="stat-value" style="font-size:1.25rem;color:#34d399;">ROMs/TodosJogos</div>
+        </div>
       </div>
-    </div>
 
-    <div class="toolbar">
-      <button id="btnScanAll">Escanear Pasta Escolhida</button>
-      <button id="btnScanGames" class="accent">Buscar Jogos / ROMs</button>
-      <button id="btnPickFolder" class="secondary">Selecionar Pasta (Seletor)</button>
-    </div>
+      <div class="panel">
+        <div class="row">
+          <button id="btnQuickScanGames" class="accent">Buscar Jogos / ROMs Agora</button>
+          <button id="btnQuickMoveAll">Mover Todos p/ Pasta Padrão Única</button>
+          <button id="btnGoScanner" class="secondary">Escolher Pasta de Origem</button>
+        </div>
+      </div>
 
-    <div class="status" id="statusBar">Pasta padrao unificada de jogos: ROMs/TodosJogos. Escolha a origem e escaneie.</div>
+      <div class="list" id="hubGamesList">
+        <div class="empty">Nenhum jogo carregado ainda. Toque em <strong>Buscar Jogos / ROMs Agora</strong> para preencher sua biblioteca.</div>
+      </div>
+    </section>
 
-    <div class="filters">
-      <button class="chip active" data-filter="ALL">Tudo</button>
-      <button class="chip" data-filter="GAME">Jogos / ROMs</button>
-      <button class="chip" data-filter="DIR">Pastas</button>
-      <button class="chip" data-filter="FILE">Arquivos</button>
-    </div>
+    <!-- ABA 2: SCANNER E PASTA PADRÃO -->
+    <section id="view-scanner" class="view">
+      <div class="panel">
+        <div class="row">
+          <select id="presetFolder" aria-label="Pasta base predefinida">
+            <option value="">Raiz do Armazenamento (/)</option>
+            <option value="Download">Download</option>
+            <option value="Downloads">Downloads</option>
+            <option value="ROMs">ROMs</option>
+            <option value="Roms">Roms</option>
+            <option value="Games">Games</option>
+            <option value="Emulators">Emulators</option>
+            <option value="Documents">Documents</option>
+            <option value="Android/media">Android/media</option>
+          </select>
+          <input id="customFolder" type="text" placeholder="Ou digite a pasta inicial (ex.: Download)" />
+        </div>
+        <div class="row">
+          <button id="btnParentFolder" class="secondary">Subir Pasta (..)</button>
+          <button id="btnMoveAllSuggested" class="accent">Mover Todos p/ Pasta Padrão Única</button>
+        </div>
+        <div class="row">
+          <button id="btnScanAll">Escanear Pasta Escolhida</button>
+          <button id="btnScanGames" class="accent">Buscar Jogos / ROMs</button>
+          <button id="btnPickFolder" class="secondary">Selecionar Pasta (Seletor)</button>
+        </div>
+      </div>
 
-    <div class="list" id="list">
-      <div class="empty">Escolha a pasta inicial acima e toque em <strong>Buscar Jogos / ROMs</strong> ou <strong>Escanear Pasta Escolhida</strong>.</div>
-    </div>
+      <div class="filters">
+        <button class="chip active" data-filter="ALL">Tudo</button>
+        <button class="chip" data-filter="GAME">Jogos / ROMs</button>
+        <button class="chip" data-filter="DIR">Pastas</button>
+        <button class="chip" data-filter="FILE">Arquivos</button>
+      </div>
+
+      <div class="list" id="list">
+        <div class="empty">Escolha a pasta inicial e toque em <strong>Buscar Jogos / ROMs</strong> ou <strong>Escanear Pasta Escolhida</strong>.</div>
+      </div>
+    </section>
+
+    <!-- ABA 3: AJUSTES -->
+    <section id="view-tools" class="view">
+      <div class="panel">
+        <div class="name">Destino Padrão de Jogos</div>
+        <div class="sub">Todos os jogos movidos pelo aplicativo vão para <strong>ROMs/TodosJogos</strong> no armazenamento interno, facilitando apontar uma única pasta nos emuladores.</div>
+        <div class="row">
+          <button id="btnScanUnifiedFolder" class="secondary">Ver Conteúdo de ROMs/TodosJogos</button>
+          <button id="btnBackToHub">Voltar para o Sistema</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script type="module">
     const statusBar = document.getElementById("statusBar");
     const listEl = document.getElementById("list");
+    const hubGamesListEl = document.getElementById("hubGamesList");
+    const statGamesEl = document.getElementById("statGames");
+    const statTotalEl = document.getElementById("statTotal");
     const presetFolderEl = document.getElementById("presetFolder");
     const customFolderEl = document.getElementById("customFolder");
     const Filesystem = window.Capacitor?.Plugins?.Filesystem || null;
 
     const UNIFIED_GAMES_DIR = "ROMs/TodosJogos";
     const GAME_EXTS = [".iso", ".chd", ".pbp", ".bin", ".cue", ".zip", ".7z", ".rar", ".smc", ".sfc", ".gba", ".gbc", ".gb", ".nds", ".3ds", ".nes", ".n64", ".z64", ".apk", ".xapk", ".nsp", ".xci"];
-    const DEEP_GAME_ROOTS = new Set(["roms", "games"]);
+    const DEEP_GAME_ROOTS = new Set(["roms", "games", "download", "downloads"]);
     const MAX_DEPTH = 4;
     const MAX_ITEMS = 800;
 
     let allItems = [];
     let currentFilter = "ALL";
+    let lastErrorMessage = "";
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".view").forEach(view => {
+        view.classList.toggle("active", view.id === `view-${tabName}`);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function getExternalDirectory() {
+      return Filesystem?.Directory?.ExternalStorage || "EXTERNAL_STORAGE";
+    }
 
     function normalizePath(raw) {
       return String(raw || "")
@@ -279,8 +414,7 @@
     }
 
     function getStartFolder() {
-      const custom = normalizePath(customFolderEl.value);
-      if (customFolderEl.value.trim() !== "") return custom;
+      if (customFolderEl.value.trim() !== "") return normalizePath(customFolderEl.value);
       return normalizePath(presetFolderEl.value);
     }
 
@@ -339,6 +473,7 @@
     async function ensureDirExists(dirPath) {
       const cleanDir = normalizePath(dirPath);
       if (!cleanDir) return;
+      const directory = getExternalDirectory();
       const parts = cleanDir.split("/");
       let acc = "";
       for (const part of parts) {
@@ -346,7 +481,7 @@
         try {
           await Filesystem.mkdir({
             path: acc,
-            directory: "EXTERNAL_STORAGE",
+            directory,
             recursive: true
           });
         } catch (_) {}
@@ -355,7 +490,7 @@
 
     async function moveItemToStandard(item) {
       if (!Filesystem?.rename) {
-        statusBar.textContent = "Funcao de mover indisponivel neste ambiente.";
+        statusBar.textContent = "Função de mover indisponível neste ambiente.";
         return false;
       }
       const suggestion = suggestStandardFolder(item);
@@ -365,18 +500,19 @@
       const destPath = `${targetDir}/${item.name}`;
 
       if (normalizePath(item.path) === destPath) {
-        statusBar.textContent = `"${item.name}" ja esta em ${targetDir}.`;
+        statusBar.textContent = `"${item.name}" já está em ${targetDir}.`;
         return false;
       }
 
       try {
         await ensureStoragePermission();
         await ensureDirExists(targetDir);
+        const directory = getExternalDirectory();
         await Filesystem.rename({
           from: item.path,
           to: destPath,
-          directory: "EXTERNAL_STORAGE",
-          toDirectory: "EXTERNAL_STORAGE"
+          directory,
+          toDirectory: directory
         });
         item.path = destPath;
         statusBar.textContent = `Movido: ${item.name} -> ${destPath}`;
@@ -388,196 +524,88 @@
       }
     }
 
-    function render() {
-      const filtered = currentFilter === "ALL"
-        ? allItems
-        : allItems.filter(i => i.kind === currentFilter);
+    function renderCard(item, idx) {
+      const suggestion = suggestStandardFolder(item);
+      const alreadyInTarget = suggestion && normalizePath(item.path) === `${normalizePath(suggestion.targetDir)}/${item.name}`;
 
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty">Nenhum item encontrado para o filtro selecionado.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map((item, idx) => {
-        const suggestion = suggestStandardFolder(item);
-        const alreadyInTarget = suggestion && normalizePath(item.path) === `${normalizePath(suggestion.targetDir)}/${item.name}`;
-
-        return `
-          <div class="card">
-            <div>
-              <div class="card-top">
-                <div class="card-info">
-                  <div class="name">${item.name}</div>
-                  <div class="sub">${item.path || "Raiz"}</div>
-                </div>
-                <span class="badge">${badgeLabel(item.kind)}</span>
+      return `
+        <div class="card">
+          <div>
+            <div class="card-top">
+              <div class="card-info">
+                <div class="name">${item.name}</div>
+                <div class="sub">${item.path || "Raiz"}</div>
               </div>
-              ${suggestion ? `<div class="suggestion">Detectado (${suggestion.system}) -> Pasta Padrao: ${suggestion.targetDir}/</div>` : ""}
+              <span class="badge">${badgeLabel(item.kind)}</span>
             </div>
-            <div class="card-actions">
-              ${item.kind === "DIR" ? `<button class="move-btn secondary" data-open-dir="${item.path}">Entrar na Pasta</button>` : ""}
-              ${suggestion ? `<button class="move-btn" data-move-idx="${idx}" ${alreadyInTarget ? "disabled" : ""}>${alreadyInTarget ? "Na Pasta Padrao" : "Mover p/ Padrao"}</button>` : ""}
-            </div>
+            ${suggestion ? `<div class="suggestion">Sistema: ${suggestion.system} • Padrão: ${suggestion.targetDir}/</div>` : ""}
           </div>
-        `;
-      }).join("");
+          <div class="card-actions">
+            ${item.kind === "DIR" ? `<button class="move-btn secondary" data-open-dir="${item.path}">Entrar na Pasta</button>` : ""}
+            ${suggestion ? `<button class="move-btn" data-move-idx="${idx}" ${alreadyInTarget ? "disabled" : ""}>${alreadyInTarget ? "Na Pasta Padrão" : "Mover p/ Padrão"}</button>` : ""}
+          </div>
+        </div>
+      `;
+    }
 
-      listEl.querySelectorAll("[data-open-dir]").forEach(btn => {
+    function bindCardEvents(container, itemsSource) {
+      container.querySelectorAll("[data-open-dir]").forEach(btn => {
         btn.addEventListener("click", () => {
           setStartFolder(btn.dataset.openDir);
           runScan(currentFilter === "GAME");
         });
       });
 
-      listEl.querySelectorAll("[data-move-idx]").forEach(btn => {
+      container.querySelectorAll("[data-move-idx]").forEach(btn => {
         btn.addEventListener("click", async () => {
-          const item = filtered[Number(btn.dataset.moveIdx)];
+          const item = itemsSource[Number(btn.dataset.moveIdx)];
           if (item) await moveItemToStandard(item);
         });
       });
+    }
+
+    function render() {
+      const games = allItems.filter(i => i.kind === "GAME");
+      statGamesEl.textContent = String(games.length);
+      statTotalEl.textContent = String(allItems.length);
+
+      if (!games.length) {
+        hubGamesListEl.innerHTML = `<div class="empty">Nenhum jogo encontrado ainda. Toque em <strong>Buscar Jogos / ROMs Agora</strong>.</div>`;
+      } else {
+        hubGamesListEl.innerHTML = games.map((g, idx) => renderCard(g, idx)).join("");
+        bindCardEvents(hubGamesListEl, games);
+      }
+
+      const filtered = currentFilter === "ALL"
+        ? allItems
+        : allItems.filter(i => i.kind === currentFilter);
+
+      if (!filtered.length) {
+        const extraMsg = lastErrorMessage
+          ? `<br/><small>Detalhe do sistema: ${lastErrorMessage}</small>`
+          : "<br/><small>Verifique a permissão de armazenamento nas Configurações do Android ou escolha outra pasta.</small>";
+        listEl.innerHTML = `<div class="empty">Nenhum item encontrado para o filtro selecionado.${extraMsg}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item, idx) => renderCard(item, idx)).join("");
+      bindCardEvents(listEl, filtered);
     }
 
     async function ensureStoragePermission() {
       if (!Filesystem?.checkPermissions) return;
       try {
         const status = await Filesystem.checkPermissions();
-        if (status.publicStorage !== "granted") {
+        if (status.publicStorage !== "granted" && Filesystem.requestPermissions) {
           await Filesystem.requestPermissions();
         }
-      } catch (_) {}
+      } catch (err) {
+        lastErrorMessage = err.message || String(err);
+      }
     }
 
     async function readFolder(relPath) {
+      const directory = getExternalDirectory();
       try {
         const res = await Filesystem.readdir({
-          path: relPath,
-          directory: "EXTERNAL_STORAGE"
-        });
-        return (res.files || []).map(f => {
-          const name = typeof f === "string" ? f : f.name;
-          const type = typeof f === "string" ? "file" : (f.type || "file");
-          const fullPath = relPath ? `${relPath}/${name}` : name;
-          return { name, path: fullPath, kind: classify(name, type) };
-        });
-      } catch (_) {
-        return [];
-      }
-    }
-
-    async function walkFolder(relPath, depth, onlyGames, seen) {
-      if (allItems.length >= MAX_ITEMS) return;
-      const entries = await readFolder(relPath);
-
-      for (const entry of entries) {
-        if (allItems.length >= MAX_ITEMS) break;
-        if (seen.has(entry.path)) continue;
-        seen.add(entry.path);
-
-        const includeItem = !onlyGames || entry.kind === "GAME" || entry.kind === "DIR";
-        if (includeItem) {
-          allItems.push(entry);
-          if (allItems.length % 25 === 0) {
-            statusBar.textContent = `Escaneando... ${allItems.length} itens encontrados.`;
-          }
-        }
-
-        if (entry.kind === "DIR" && shouldRecurse(entry.path, depth + 1)) {
-          await walkFolder(entry.path, depth + 1, onlyGames, seen);
-        }
-      }
-    }
-
-    async function runScan(onlyGames) {
-      if (!Filesystem) {
-        statusBar.textContent = "Plugin Filesystem nao encontrado. Recompile o APK com o Capacitor.";
-        return;
-      }
-      await ensureStoragePermission();
-      const startDir = getStartFolder();
-      setStartFolder(startDir);
-      statusBar.textContent = `Escaneando a partir de "${startDir || "Raiz (/)"} "...`;
-      allItems = [];
-      const seen = new Set();
-
-      await walkFolder(startDir, 0, onlyGames, seen);
-
-      currentFilter = onlyGames ? "GAME" : "ALL";
-      document.querySelectorAll(".chip").forEach(c => {
-        c.classList.toggle("active", c.dataset.filter === currentFilter);
-      });
-
-      const limitNote = allItems.length >= MAX_ITEMS ? ` (limite de ${MAX_ITEMS} itens atingido)` : "";
-      statusBar.textContent = `Concluido em "${startDir || "/"}": ${allItems.length} itens encontrados${limitNote}. Destino padrao: ${UNIFIED_GAMES_DIR}.`;
-      render();
-    }
-
-    presetFolderEl.addEventListener("change", () => {
-      customFolderEl.value = presetFolderEl.value;
-    });
-
-    document.getElementById("btnParentFolder").addEventListener("click", () => {
-      const current = getStartFolder();
-      if (!current) {
-        statusBar.textContent = "Ja esta na raiz do armazenamento.";
-        return;
-      }
-      const parts = current.split("/");
-      parts.pop();
-      const parent = parts.join("/");
-      setStartFolder(parent);
-      runScan(currentFilter === "GAME");
-    });
-
-    document.getElementById("btnMoveAllSuggested").addEventListener("click", async () => {
-      const candidates = allItems.filter(item => {
-        const sug = suggestStandardFolder(item);
-        return sug && normalizePath(item.path) !== `${normalizePath(sug.targetDir)}/${item.name}`;
-      });
-      if (!candidates.length) {
-        statusBar.textContent = `Nenhum jogo pendente para mover para ${UNIFIED_GAMES_DIR}.`;
-        return;
-      }
-      let movedCount = 0;
-      for (const item of candidates) {
-        const ok = await moveItemToStandard(item);
-        if (ok) movedCount += 1;
-      }
-      statusBar.textContent = `Movidos ${movedCount} de ${candidates.length} jogos para ${UNIFIED_GAMES_DIR}.`;
-      render();
-    });
-
-    document.getElementById("btnScanAll").addEventListener("click", () => runScan(false));
-    document.getElementById("btnScanGames").addEventListener("click", () => runScan(true));
-
-    document.getElementById("btnPickFolder").addEventListener("click", () => {
-      const input = document.createElement("input");
-      input.type = "file";
-      input.webkitdirectory = true;
-      input.multiple = true;
-      input.onchange = () => {
-        const files = Array.from(input.files || []);
-        allItems = files.map(f => {
-          const rel = f.webkitRelativePath || f.name;
-          return {
-            name: f.name,
-            path: rel,
-            kind: classify(f.name, "file")
-          };
-        });
-        statusBar.textContent = `Pasta carregada: ${allItems.length} arquivos.`;
-        render();
-      };
-      input.click();
-    });
-
-    document.querySelectorAll(".chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        currentFilter = chip.dataset.filter;
-        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        render();
-      });
-    });
-  </script>
-</body>
-</html>
+ 
