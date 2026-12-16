@@ -1,0 +1,17 @@
+{
+     "name": "droidvault-os",
+     "version": "2.5.1",
+     "description": "DroidVault OS — Front-End Gamer Estilo PS5 & Steam Deck para Android",
+     "main": "www/index.html",
+     "scripts": {
+       "sync": "npx cap sync android"
+     },
+     "dependencies": {
+       "@capacitor/android": "^6.1.0",
+       "@capacitor/app-launcher": "^6.0.1",
+       "@capacitor/cli": "^6.1.0",
+       "@capacitor/core": "^6.1.0",
+       "@capacitor/filesystem": "^6.0.1",
+       "@capacitor/status-bar": "^6.0.1"
+     }
+   }
